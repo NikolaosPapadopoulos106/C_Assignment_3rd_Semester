@@ -44,6 +44,28 @@ List *createTaskList(void){
     head = make_node ("third thing", 2);
     return head;
 }
+int displayOverdueTasks(){
+
+}
+int checkOverdueDate(List *head, List *deadline){
+    int today_date = time_converter();
+    for (List *curr = head; curr !=NULL; curr = curr->next){
+        int y, m, d;
+        if (curr->deadline !=NULL && sscanf (curr->deadline, "%d-%d-%d", &y, &m, &d) == 3 ){
+            int task_date = y*10000 + m * 100 +d;
+            if(task_date<today_date){
+                return curr = 1;
+                //MARK AS OVERDUE AND SAVE TO OVERDUE FILE
+            }        
+            else{
+                //MARK AS NOT OVERDUE AND SAVE TO FILE
+            }
+        }
+        else{
+            printf("invalid task or date for task\n");
+        }
+    }
+}
 List *deleteOverdueTask(List *head, List *deadline){
     int today_date = time_converter();
     int y,m,d;
@@ -57,29 +79,13 @@ List *deleteOverdueTask(List *head, List *deadline){
     }
 
 }
-int renewDeadline(){
+int renewDeadline(List *head, List *deadline, char date){
 
-}
-int displayOverdueTasks(){
-
-}
-void checkOverdueDate(List *head, List *deadline){
-    int today_date = time_converter();
-    for (List *curr = head; curr !=NULL; curr = curr->next){
-        int y, m, d;
-        if (curr->deadline !=NULL && sscanf (curr->deadline, "%d-%d-%d", &y, &m, &d) == 3 ){
-            int task_date = y*10000 + m * 100 +d;
-            if(task_date<today_date){
-                //MARK AS OVERDUE AND SAVE TO OVERDUE FILE
-            }        
-            else{
-                //MARK AS NOT OVERDUE AND SAVE TO FILE
-            }
-        }
-        else{
-            printf("invalid task or date for task\n");
-        }
+    List *curr = head;
+    char *new_deadline;
+    if (checkOverdueDate(curr) == 1){
     }
+
 }
 int daysBetween(){
 
