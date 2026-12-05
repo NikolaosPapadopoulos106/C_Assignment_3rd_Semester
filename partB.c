@@ -1,6 +1,10 @@
+//ΑΝΑΣΤΑΣΙΟΣ ΚΟΝΤΟΣ
+//ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "defs.h"
 
 int time_converter(void){
 time_t now = time(NULL);
@@ -47,7 +51,7 @@ List *createTaskList(void){
 int displayOverdueTasks(){
 
 }
-int checkOverdueDate(List *head, List *deadline){
+int checkOverdueTasks(List *head, List *deadline){
     int today_date = time_converter();
     for (List *curr = head; curr !=NULL; curr = curr->next){
         int y, m, d;
@@ -66,7 +70,7 @@ int checkOverdueDate(List *head, List *deadline){
         }
     }
 }
-List *deleteOverdueTask(List *head, List *deadline){
+List *deleteOverdueTasks(List *head, List *deadline){
     int today_date = time_converter();
     int y,m,d;
     for (List *curr = head; curr!=NULL; curr= curr->next){
@@ -79,7 +83,7 @@ List *deleteOverdueTask(List *head, List *deadline){
     }
 
 }
-int renewDeadline(List *head, List *deadline, char date){
+void renewDeadline(List *head, List *deadline, char date){
 
     List *curr = head;
     char *new_deadline;
@@ -90,7 +94,7 @@ int renewDeadline(List *head, List *deadline, char date){
 int daysBetween(){
 
 }
-int isValidDate(){
+int isDateValid(){
 
 }
 int main(void){
