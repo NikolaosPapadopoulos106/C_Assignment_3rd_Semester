@@ -1,5 +1,5 @@
-//ΑΝΑΣΤΑΣΙΟΣ ΚΟΝΤΟΣ
-//ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ
+//ΑΝΑΣΤΑΣΙΟΣ ΚΟΝΤΟΣ 3212024099
+//ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ 3212024171
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,7 +87,20 @@ void renewDeadline(List *head, List *deadline, char date){
 
     List *curr = head;
     char *new_deadline;
+    char answ;
+    char new_date;
     if (checkOverdueDate(curr) == 1){
+        printf("Task is overdue. Want to renew deadline? Y for yes N for no\n");
+        scanf("%c", &answ);
+        if (answ == "Y"){
+            printf("Write new deadline request in the form YYYY-MM-DD: ");
+            scanf("%c", &new_date);
+            *new_deadline = new_date;
+            *deadline -> *new_deadline;
+        }
+        else{
+            deleteOverdueTasks(curr, deadline);
+        }
     }
 
 }
