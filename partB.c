@@ -112,8 +112,14 @@ void renewDeadline(List *head, List deadline){
 int daysBetween(){
 
 }
-int isDateValid(){
-
+int isDateValid(List *head, List *deadline){
+    List *curr = head;
+    char currentdate[15] = deadline;
+    int valid_date = time_converter();
+    while (curr !=NULL){
+        
+        curr->next;
+    }
 }
 int main(void){
 }
