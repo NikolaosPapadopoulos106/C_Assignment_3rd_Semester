@@ -83,23 +83,29 @@ List *deleteOverdueTasks(List *head, List *deadline){
     }
 
 }
-void renewDeadline(List *head, List *deadline){
+void renewDeadline(List *head, List deadline){
     List *curr = head;
-    while (curr !=NULL && curr = curr->next){
+    while (curr!=NULL){
     char answ;
     char new_date [15];
     if (checkOverdueDate(curr) == 1){
         printf("Task is overdue. Want to renew deadline? Y for yes N for no\n");
-        scanf("%c", &answ);
+        scanf(" %c", &answ);
         if (answ == 'Y' || answ == 'y'){
             printf("Write new deadline request in the form YYYY-MM-DD: ");
-            scanf("%14s", &new_date);
+            scanf("%14s", new_date);
             curr -> deadline;
         }
-        else{
-            deleteOverdueTasks(curr, deadline);
-        }
+        else
+        {
+            List *next_node = curr->next;
+            head = next_node;
+            free(curr);
+            curr = next_node;
+        };
     }
+
+    curr = curr->next;
 }
 
 }
