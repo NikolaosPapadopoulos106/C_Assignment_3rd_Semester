@@ -6,15 +6,6 @@
 #include <time.h>
 #include "defs.h"
 
-int time_converter(void){
-time_t now = time(NULL);
-struct tm *today = localtime(&now);
-
-int cur_year = today->tm_year+1900;
-int cur_month = today->tm_mon + 1;
-int cur_day = today->tm_mday;
-}
-
 typedef struct List{
     char *task;
     char *deadline;
@@ -117,7 +108,7 @@ int isDateValid(List *head, List *deadline){
     char currentdate[15] = deadline;
     int valid_date = time_converter();
     while (curr !=NULL){
-        
+        if ()
         curr->next;
     }
 }

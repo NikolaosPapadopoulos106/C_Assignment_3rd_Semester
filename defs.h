@@ -8,6 +8,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+//Declaration of time_converter from seconds from 1/1/1970 to today's date 
+int time_converter(void){
+time_t now = time(NULL);
+struct tm *today = localtime(&now);
+
+int cur_year = today->tm_year+1900;
+int cur_month = today->tm_mon + 1;
+int cur_day = today->tm_mday;
+}
 
 //Declaration of struct statements
 typedef struct {
