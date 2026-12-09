@@ -8,21 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-//Declaration of time_converter from seconds from 1/1/1970 to today's date 
-int time_converter(void){
-time_t now = time(NULL);
-struct tm *today = localtime(&now);
-char todays_date [15];
-
-int cur_year = today->tm_year+1900;
-int cur_month = today->tm_mon + 1;
-int cur_day = today->tm_mday;
-(char)cur_year, (char)cur_month, (char)cur_year;
-todays_date[0]= cur_day;
-todays_date[1]= cur_month;
-todays_date[2]= cur_year;
-return todays_date;
-}
 
 //Declaration of struct statements
 typedef struct {
@@ -67,9 +52,25 @@ typedef struct {
 
 //Declaration of Function Prototypes
 //1.1
-Date getCurrentDate();
-int isDateAfter(Date d1, Date d2);
-int daysBetween(Date d1, Date d2);
+Date getCurrentDate() {
+ // time(NULL): επιστρέφει την τρέχουσα χρονική στιγμή ως αριθμό
+ // δευτερολέπτων από την 1/1/1970 (τύπος time_t)
+ time_t t = time(NULL);
+ // localtime(): μετατρέπει αυτόν τον αριθμό σε ημερομηνία και ώρα
+ // της τοπικής ζώνης ώρας, μέσα σε μια δομή struct tm
+ // (με πεδία για ημέρα, μήνα, έτος, ώρα, λεπτά κ.λπ.)
+ struct tm* tm_info = localtime(&t);
+ Date today;
+ // tm_mday: η ημέρα του μήνα (1-31), την παίρνουμε όπως είναι
+ today.day = tm_info->tm_mday;
+ // tm_mon: ο μήνας μετράει από το 0 (0 = Ιανουάριος, 11 = Δεκέμβριος),
+ // γι' αυτό προσθέτουμε 1 για να πάρουμε τον κανονικό αριθμό μήνα (1-12)
+ today.month = tm_info->tm_mon + 1;
+ // tm_year: τα έτη μετράνε από το 1900 (π.χ. 126 = 2026),
+ // γι' αυτό προσθέτουμε 1900 για να πάρουμε το πραγματικό έτος
+ today.year = tm_info->tm_year + 1900;
+ return today;
+}
 
 //2.1
 TaskList* createTaskList();
