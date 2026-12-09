@@ -12,10 +12,16 @@
 int time_converter(void){
 time_t now = time(NULL);
 struct tm *today = localtime(&now);
+char todays_date [15];
 
 int cur_year = today->tm_year+1900;
 int cur_month = today->tm_mon + 1;
 int cur_day = today->tm_mday;
+(char)cur_year, (char)cur_month, (char)cur_year;
+todays_date[0]= cur_day;
+todays_date[1]= cur_month;
+todays_date[2]= cur_year;
+return todays_date;
 }
 
 //Declaration of struct statements
