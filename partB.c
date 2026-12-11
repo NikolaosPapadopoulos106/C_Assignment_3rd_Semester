@@ -11,6 +11,7 @@ typedef struct List{
     char *deadline;
     struct List *next;
 } List;
+Date today;
 
 static List *make_node(char *task, char *deadline){
     List *n = malloc(sizeof(List));
@@ -43,7 +44,7 @@ int displayOverdueTasks(){
 
 }
 int checkOverdueTasks(List *head, List *deadline){
-    int today_date = time_converter();
+    int today_date = today.day;
     for (List *curr = head; curr !=NULL; curr = curr->next){
         int y, m, d;
         if (curr->deadline !=NULL && sscanf (curr->deadline, "%d-%d-%d", &y, &m, &d) == 3 ){
