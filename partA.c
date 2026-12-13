@@ -4,16 +4,7 @@
 #include <stdio.h>
 #include "defs.h"
 
-TaskList* createTaskList(){
-    TaskList* list = malloc(sizeof(TaskList));
-    if (list == NULL)
-        return NULL;
-    list->head = NULL;
-    list->tail = NULL;
-    list->current = NULL;
-    list->size = 0;
-    return list;
-}
+
 
 void freeTaskList(TaskList* list){
     if (list == NULL)
