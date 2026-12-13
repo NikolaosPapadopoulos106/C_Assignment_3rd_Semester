@@ -7,6 +7,7 @@
 #include "defs.h"
 
 typedef struct List{
+    char *name;
     char *task;
     char *deadline;
     struct List *next;
@@ -23,33 +24,27 @@ static List *make_node(char *task, char *deadline){
     n->next = NULL;
     return n;
 }   
-List *addTaskAt(List *head, char *task, int index){
-    (void)index;
-    List *n = make_node(task, "2026-12-25");
-    if (n == NULL){
-        return head;
-    }
-    n->next = head;
-    return n;
-
-}
-List *createTaskList(void){
-    List *head = NULL;
-    head = make_node("first thing", 0);
-    head = make_node("second thing", 1);
-    head = make_node ("third thing", 2);
-    return head;
-}
-int displayOverdueTasks(){
-
-}
-int checkOverdueTasks(List *head, List *deadline){
-    int today_date = today.day;
+int displayOverdueTasks(List *head){
+    char today_str[16];
+    format_date(today_str, sizeof(today_str),today.day,today.month,today.year);
     for (List *curr = head; curr !=NULL; curr = curr->next){
         int y, m, d;
         if (curr->deadline !=NULL && sscanf (curr->deadline, "%d-%d-%d", &y, &m, &d) == 3 ){
             int task_date = y*10000 + m * 100 +d;
-            if(task_date<today_date){
+            if(task_date<today_str){
+                
+            }
+    }
+
+}
+int checkOverdueTasks(List *head, List *deadline){
+    char today_str[16];
+    format_date(today_str, sizeof(today_str),today.day,today.month,today.year);
+    for (List *curr = head; curr !=NULL; curr = curr->next){
+        int y, m, d;
+        if (curr->deadline !=NULL && sscanf (curr->deadline, "%d-%d-%d", &y, &m, &d) == 3 ){
+            int task_date = y*10000 + m * 100 +d;
+            if(task_date<today_str){
                 return curr = 1;
                 //MARK AS OVERDUE AND SAVE TO OVERDUE FILE
             }        
@@ -107,9 +102,8 @@ int daysBetween(){
 int isDateValid(List *head, List *deadline){
     List *curr = head;
     char currentdate[15] = deadline;
-    int valid_date = time_converter();
     while (curr !=NULL){
-        if ()
+        if (())
         curr->next;
     }
 }

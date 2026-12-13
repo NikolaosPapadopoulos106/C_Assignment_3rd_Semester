@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <stddef.h>
 
 //Declaration of struct statements
 typedef struct {
@@ -71,6 +72,15 @@ Date getCurrentDate() {
  today.year = tm_info->tm_year + 1900;
  return today;
 }
+void format_date(char *out, size_t out_size, int day, int month, int year){
+    day = today.day;
+    month = today.month;
+    year = today.year;
+    if(out == NULL || out_size == 0){
+        return;
+    }
+    snprintf(out,out_size, "%02d/%02d/%04d", day,month,year);
+}
 
 //2.1
 TaskList* createTaskList();
@@ -78,7 +88,6 @@ void addTask(TaskList* list, Task task);
 void addTaskAt(TaskList* list, Task task, int position);
 void deleteTask(TaskList* list, int position, UndoStack* us);
 void completeTask(TaskList* list, UndoStack* us);
-int checkOverdueTasks(TaskList* list);
 void nextTask(TaskList* list);
 void previousTask(TaskList* list);
 void goToTask(TaskList* list, int position);
@@ -92,11 +101,6 @@ void undoLastAction(TaskList* list, UndoStack* us);
 void displayUndoHistory(UndoStack* us);
 void clearUndoHistory(UndoStack* us);
 
-//2.3
-void displayOverdueTasks(TaskList* list);
-void renewDeadline(TaskList* list);
-int deleteOverdueTasks(TaskList* list);
-
 //2.4
 void displayHighestPriorityTask(TaskList* list);
 int getTotalEstimatedTime(TaskList* list);
@@ -108,6 +112,5 @@ void saveToFile(TaskList* list, char* filename);
 
 //Auxiliary Function Prototypes
 void freeTaskList(TaskList* list);
-int isDateValid(Date d);
 
 #endif
