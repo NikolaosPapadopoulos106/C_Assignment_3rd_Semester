@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "defs.h"
+#include "partA.c"
 Date today;  
 int displayOverdueTasks(TaskList *list){
     if(list==NULL || list->head == NULL){
@@ -47,6 +48,15 @@ int checkOverdueTasks(TaskList *list){
         }
     }
 }
+static int is_node_overdue(const Node* node, int today_num){
+    if(node==NULL || strcmp(node->task.status, "Completed")==0){
+        return 0;
+    }
+    int task_num = node->task.deadline.year*10000
+                     + node->task.deadline.month *100
+                     + node->task.deadline.day;
+    return task_num <today_num;
+}
 TaskList *deleteOverdueTasks(TaskList *list, UndoStack* us){
     if(list==NULL || list->head == NULL){
         return;
@@ -54,74 +64,75 @@ TaskList *deleteOverdueTasks(TaskList *list, UndoStack* us){
     Date today = getCurrentDate();
     int today_num = today.year*10000 + today.month*100 + today.day;
     Node* curr = list->head;
+    int index = 0;
     while (curr!=NULL){
         Node* next_node = curr->next;
-    int task_num = curr->task.deadline.year*10000
-                     + curr->task.deadline.month *100
-                     + curr->task.deadline.day;
-    if(strcmp(curr->task.status, "Completed")==0){
-        curr=next_node;
-        continue;
+        if(is_node_overdue(curr, today_num)){
+            deleteTask(list,index,us);
+        }
+        else{
+            index++;
+        }
+        curr = next_node;
     }
-    if(task_num < today_num){
-        if (us != NULL){
-            pushUndo(us, curr->task, "DELETE", 0);
-        }
-        if(list->current == curr){
-            list->current = (next_node != NULL) ? next_node : curr -> prev;
-        }
-        if (curr->prev != NULL){
-            curr->prev->next = next_node;
-        }else{
-            list->tail = curr->prev;
-        }
-        if(next_node !=NULL){
-            next_node->prev = curr->prev;
-        }else{
-            list->tail = curr->prev;
-        }
-        free(curr);
-        list->size--;
-    }
-    curr = next_node;
-    }
-}
-void renewDeadline(TaskList *head, TaskList deadline){
-    TaskList *curr = head;
-    while (curr!=NULL){
-    char answ;
-    char new_date [15];
-    if (checkOverdueDate(curr) == 1){
-        printf("Task is overdue. Want to renew deadline? Y for yes N for no\n");
-        scanf(" %c", &answ);
-        if (answ == 'Y' || answ == 'y'){
-            printf("Write new deadline request in the form YYYY-MM-DD: ");
-            scanf("%14s", new_date);
-            curr -> deadline;
-        }
-        else
-        {
-            TaskList *next_node = curr->next;
-            head = next_node;
-            free(curr);
-            curr = next_node;
-        };
-    }
-
-    curr = curr->next;
 }
 
+void renewDeadline(TaskList *list, UndoStack* us){
+    if(list == NULL || list->head ==NULL){
+        return;
+    }
+    Date today = getCurrentDate();
+    int today_num = today.year *10000 + today.month *100 +today.day;
+    Node* curr = list->head;
+    int index = 0;
+    while (curr != NULL){
+        Node* next_node = curr->next;
+        if (is_node_overdue(curr,today_num)){
+            char answ;
+            char new_date[16];
+            printf("Task \"%s\" is overdue. Renew deadline? (Y/N): ",curr->task.title);
+            if (scanf(" %c", &answ)==1 && (answ=='Y' || answ=='y')){
+                printf("Enter new deadline (DD/MM/YYYY): ");
+                int d, m, y;
+                if (scanf("%15s", new_date)==1 && sscanf(new_date, "%d/%d/%d", &d,&m,&y)==3 && isDateValid(d,m,y)){
+                    curr->task.deadline.day = d;
+                    curr->task.deadline.month = m;
+                    curr->task.deadline.year = y;
+                    snprintf(curr->task.status, sizeof(curr->task.status), "Pending");
+                }
+                else{
+                    printf("Invalid date. Keeping task as-is.\n");
+                }
+            }
+            else{
+                deleteTask(list,index,us);
+            }
+        }
+        else {
+            index++;
+        }
+    }
+
 }
+
 int daysBetween(){
 
 }
-int isDateValid(TaskList *head, TaskList *deadline){
-    TaskList *curr = head;
-    char currentdate[15] = deadline;
-    while (curr !=NULL){
-        if (())
-        curr->next;
+static int is_leap_year(int year){
+    return (year%4 == 0 & year%100 != 0) || (year%400 == 0);
+}
+int isDateValid(int day, int month, int year){
+    if(year<1 || month<1 || month>12 || day<1){
+        return 0 ;
     }
+    static const int days_in_month[13] = {
+        0,31,28,31,30,31,30,31,31,30,31,30,31
+    };
+    int max_day = days_in_month[month];
+    if (month == 2 && is_leap_year(year)){
+        max_day = 29;
+    }
+    return day <=max_day;
 }
 int main(void){
 }
