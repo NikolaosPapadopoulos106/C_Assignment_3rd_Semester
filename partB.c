@@ -134,5 +134,67 @@ int isDateValid(int day, int month, int year){
     }
     return day <=max_day;
 }
+int saveTasksToFile(const TaskList* list, const char* filename){
+    if(list == NULL || filename == NULL){
+        return 0;
+    }
+    FILE* fp = fopen(filename, "w");
+    if (fp == NULL){
+        perror("Failled to open file for writing");
+        return 0;
+    }
+    for (const Node* curr = list->head; curr!=NULL; curr = curr->next){
+        char deadline_str[16];
+        format_date(deadline_str, sizeof(deadline_str), curr->task.deadline.day, curr->task.deadline.month, curr->task.deadline.year);
+        fprintf(fp, "%d/%s/%d/%d/%s/%s\n", curr->task.id, curr->task.title, curr->task.priority, curr->task.duration, deadline_str, curr->task.status);
+    }
+    fclose;
+    return 1;
+}
+int loadTasksFromFile(TaskList* list, const char* filename){
+    if (list==NULL || filename == NULL){
+        return 0;
+    }
+    FILE* fp = fopen(filename, "r");
+    if (fp == NULL){
+        perror("failed to open file for reading");
+        return 0;
+    }
+    char line [256];
+    int loaded = 0;
+    while (fgets(line,sizeof(line), fp)!= NULL){
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0'){
+            continue;
+        }
+        Task t = {0};
+        char date_str[16] = {0};
+        int parsed = sscanf(line, "5d/%49[^|]/%d/%d/%15[^|]/%14[^\n]",
+        &t.id,
+        t.title,
+        &t.priority,
+        &t.duration,
+        date_str,
+        t.status);
+
+        if(parsed != 6){
+            fprintf(stderr, "Skipping malformed line: %s\n", line);
+            continue;
+        }
+        int d,m,y;
+        if (sscanf(date_str, "%d/%d/%d", &d, &m, &y) != 3 || !isDateValid(d,m,y)){
+            fprintf(stderr, "Skipping task %d due to invalid date: %s\n", t.id, date_str);
+            continue;
+        }
+        t.deadline.day = d;
+        t.deadline.month = m;
+        t.deadline.year = y;
+
+        addTask(list, t);
+        loaded++;
+    }
+    fclose(fp);
+    return loaded;
+}
 int main(void){
 }
