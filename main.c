@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "defs.h"
 #include "partB.c"
+#include "partA.c"
 
 int main(){
     Date today = getCurrentDate();
@@ -41,7 +42,9 @@ int main(){
         { 
             case 0 :
                 printf("Τερματισμός προγράμματος\nΚαλή Συνέχεια!!!\n");
-                break;
+                freeTaskList(list);
+                list = NULL;
+                return 0;
         
             case 1 :
                 break;
