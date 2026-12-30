@@ -5,7 +5,39 @@
 #include "defs.h"
 
 
-
+Date getCurrentDate() {
+ // time(NULL): επιστρέφει την τρέχουσα χρονική στιγμή ως αριθμό
+ // δευτερολέπτων από την 1/1/1970 (τύπος time_t)
+ time_t t = time(NULL);
+ // localtime(): μετατρέπει αυτόν τον αριθμό σε ημερομηνία και ώρα
+ // της τοπικής ζώνης ώρας, μέσα σε μια δομή struct tm
+ // (με πεδία για ημέρα, μήνα, έτος, ώρα, λεπτά κ.λπ.)
+ struct tm* tm_info = localtime(&t);
+ Date today;
+ // tm_mday: η ημέρα του μήνα (1-31), την παίρνουμε όπως είναι
+ today.day = tm_info->tm_mday;
+ // tm_mon: ο μήνας μετράει από το 0 (0 = Ιανουάριος, 11 = Δεκέμβριος),
+ // γι' αυτό προσθέτουμε 1 για να πάρουμε τον κανονικό αριθμό μήνα (1-12)
+ today.month = tm_info->tm_mon + 1;
+ // tm_year: τα έτη μετράνε από το 1900 (π.χ. 126 = 2026),
+ // γι' αυτό προσθέτουμε 1900 για να πάρουμε το πραγματικό έτος
+ today.year = tm_info->tm_year + 1900;
+ return today;
+}
+void displayTasks(TaskList* list) {
+    if (list == NULL || list->head == NULL) {
+        printf("No tasks in the list.\n");
+        return;
+    }
+    int idx = 1;
+    for (Node* curr = list->head; curr != NULL; curr = curr->next, idx++) {
+        char marker = (curr == list->current) ? '*' : ' ';
+        const Task* t = &curr->task;
+        printf("%c %d. [ID %d] %s | Prio: %d | %d min | %02d/%02d/%04d | %s\n",
+               marker, idx, t->id, t->title, t->priority, t->duration,
+               t->deadline.day, t->deadline.month, t->deadline.year, t->status);
+    }
+}
 void freeTaskList(TaskList* list){
     if (list == NULL)
         return;

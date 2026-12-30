@@ -50,54 +50,31 @@ typedef struct {
     UndoAction actions[10];
     int top;
 } UndoStack;
-TaskList* createTaskList(){
-    TaskList* list = malloc(sizeof(TaskList));
-    if (list == NULL)
+
+//Declaration of Function Prototypes
+//1.1
+Date getCurrentDate(void);
+static inline int isDateAfter(Date d1, Date d2) {
+    if (d1.year != d2.year) return d1.year > d2.year;
+    if (d1.month != d2.month) return d1.month > d2.month;
+    return d1.day > d2.day;
+}
+static inline void format_date(Date today, char* buf, size_t size){
+    snprintf(buf,size, "%02d/%02d/%04d", today.day, today.month, today.year);
+}
+
+//2.1
+static inline TaskList* createTaskList(void){
+    TaskList* list = (TaskList*)malloc(sizeof(TaskList));
+    if (list == NULL) {
         return NULL;
+    }
     list->head = NULL;
     list->tail = NULL;
     list->current = NULL;
     list->size = 0;
     return list;
 }
-//Declaration of Function Prototypes
-//1.1
-Date getCurrentDate() {
- // time(NULL): επιστρέφει την τρέχουσα χρονική στιγμή ως αριθμό
- // δευτερολέπτων από την 1/1/1970 (τύπος time_t)
- time_t t = time(NULL);
- // localtime(): μετατρέπει αυτόν τον αριθμό σε ημερομηνία και ώρα
- // της τοπικής ζώνης ώρας, μέσα σε μια δομή struct tm
- // (με πεδία για ημέρα, μήνα, έτος, ώρα, λεπτά κ.λπ.)
- struct tm* tm_info = localtime(&t);
- Date today;
- // tm_mday: η ημέρα του μήνα (1-31), την παίρνουμε όπως είναι
- today.day = tm_info->tm_mday;
- // tm_mon: ο μήνας μετράει από το 0 (0 = Ιανουάριος, 11 = Δεκέμβριος),
- // γι' αυτό προσθέτουμε 1 για να πάρουμε τον κανονικό αριθμό μήνα (1-12)
- today.month = tm_info->tm_mon + 1;
- // tm_year: τα έτη μετράνε από το 1900 (π.χ. 126 = 2026),
- // γι' αυτό προσθέτουμε 1900 για να πάρουμε το πραγματικό έτος
- today.year = tm_info->tm_year + 1900;
- return today;
-}
-int isDateAfter(Date d1, Date d2) {
-    if (d1.year != d2.year) return d1.year > d2.year;
-    if (d1.month != d2.month) return d1.month > d2.month;
-    return d1.day > d2.day;
-}
-void format_date(char *out, size_t out_size, int day, int month, int year){
-    day = today.day;
-    month = today.month;
-    year = today.year;
-    if(out == NULL || out_size == 0){
-        return;
-    }
-    snprintf(out,out_size, "%02d/%02d/%04d", day,month,year);
-}
-
-//2.1
-TaskList* createTaskList();
 void addTask(TaskList* list, Task task);
 void addTaskAt(TaskList* list, Task task, int position);
 void deleteTask(TaskList* list, int position, UndoStack* us);
@@ -121,9 +98,11 @@ int getTotalEstimatedTime(TaskList* list);
 int countOverdueTasks(TaskList* list);
 
 //2.5
-void loadTasksFromFile(TaskList* list, char* filename);
-void saveToFile(TaskList* list, char* filename);
-
+int isDateValid(int d, int m, int y);
+int loadTasksFromFile(TaskList* list, const char* filename);
+int deleteOverdueTasks(TaskList* list, UndoStack* us);
+void displayOverdueTasks(TaskList* list);
+int saveToFile(const TaskList* list, const char* filename);
 //Auxiliary Function Prototypes
 void freeTaskList(TaskList* list);
 

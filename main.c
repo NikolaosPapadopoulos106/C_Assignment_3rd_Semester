@@ -3,13 +3,11 @@
 
 #include <stdio.h>
 #include "defs.h"
-#include "partB.c"
-#include "partA.c"
 
 int main(){
     UndoStack undo;
     undo.top = -1;
-    TaskList* list;
+    TaskList* list = createTaskList();
     Date today = getCurrentDate();
     int option = 1;
     while (option != 0){
@@ -55,7 +53,7 @@ int main(){
                     break;
                 }
                 int pos = 0;
-                for(Node* it = list->head; it != NULL && it != list->current; it->next){
+                for(Node* it = list->head; it != NULL && it != list->current; it = it->next){
                     pos++;
                 }
                 Task completed_copy = list->current->task;
@@ -70,6 +68,12 @@ int main(){
                 }
                 else{
                     list->head = target->next;
+                }
+                if(target->next != NULL){
+                    target->next->prev = target->prev;
+                }
+                else{
+                    list->tail = target->prev;
                 }
                 free(target);
                 list->size--;
@@ -114,7 +118,7 @@ int main(){
                     break;
                 }
                 int pos = 0;
-                printf("Enter position (!-%d): ", list->size);
+                printf("Enter position (1-%d): ", list->size);
                 if(scanf("%d", &pos) !=1){
                     printf("Invalid input.\n");
                     int ch;
@@ -170,8 +174,16 @@ int main(){
                     break;
                 }
 
-                char date_str[16];
                 printf("Estimated duration (minutes): ");
+                if(scanf("%d", &t.duration) != 1 || t.duration < 0){
+                    printf("Invalid duration.\n");
+                    int ch;
+                    while((ch = getchar()) != '\n' && ch != EOF){}
+                    break;
+                }
+
+                char date_str[16];
+                printf("Deadline (DD/MM/YYYY): ");
                 if(scanf("%15s", date_str) != 1 || 
                 sscanf(date_str, "%d/%d/%d", &t.deadline.day, &t.deadline.month, &t.deadline.year) != 3||
                 !isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)){
@@ -247,8 +259,7 @@ int main(){
                     break;
                 }
                 Task deleted_copy = target->task;
-                deleteTask(list, pos -1, &undo);
-                pushUndo(&undo, deleted_copy, "DELETE", pos -1);
+                deleteTask(list, pos - 1, &undo);
                 printf("Task #%d \"%s\" deleted from position %d. \n", deleted_copy.id, deleted_copy.title, pos);
                 break;
             }
@@ -268,7 +279,7 @@ int main(){
                 if(mode == 1){
                     char query[50];
                     printf("Enter title: ");
-                    if(scan(" %49[^\n]", query !=1)){
+                    if(scanf(" %49[^\n]", query) !=1){
                         printf("Invalid title");
                         int ch;
                         while ((ch = getchar()) != '\n' && ch != EOF){}
@@ -329,7 +340,7 @@ int main(){
                 list->current->task.deadline.month,
                 list->current->task.deadline.year);
                 printf("Enter new deadline (DD/MM/YYYY): ");
-                if(scan("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d", &d,&m,&y) != 3 ||
+                if(scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d", &d,&m,&y) != 3 ||
                 !isDateValid(d,m,y)){
                     printf("Invalid date format or calendar date.\n");
                     int ch;
@@ -372,8 +383,8 @@ int main(){
                     break;
                 }
 
-                int deleted_count = deleteOverdueTasks(list);
-                printf("Deleted %d overdue task(s).\n");
+                int deleted_count = deleteOverdueTasks(list, &undo);
+                printf("Deleted %d overdue task(s).\n", deleted_count);
                 break;
             }
             case 15 :{
@@ -403,7 +414,7 @@ int main(){
                 }
                 else if (sub == 3){
                     int overdue = countOverdueTasks(list);
-                    printf("Overdue tasks: %d.\n");
+                    printf("Overdue tasks: %d.\n", overdue);
                 }
                 else{
                     printf("Invalid statistics option.\n");
@@ -468,6 +479,6 @@ int main(){
     
     }
 
-
+    freeTaskList(list);
     return 0;
 }
