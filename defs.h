@@ -81,6 +81,11 @@ Date getCurrentDate() {
  today.year = tm_info->tm_year + 1900;
  return today;
 }
+int isDateAfter(Date d1, Date d2) {
+    if (d1.year != d2.year) return d1.year > d2.year;
+    if (d1.month != d2.month) return d1.month > d2.month;
+    return d1.day > d2.day;
+}
 void format_date(char *out, size_t out_size, int day, int month, int year){
     day = today.day;
     month = today.month;

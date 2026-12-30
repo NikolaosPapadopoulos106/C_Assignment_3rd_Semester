@@ -306,20 +306,160 @@ int main(){
                 displayUndoHistory(&undo);
                 break;
             }
-            case 11 :
+            case 11 :{
+                clearUndoHistory(&undo);
+                printf("Undo history cleared.\n");
                 break;
-            case 12 :
+            }
+                
+            case 12 :{
+                displayOverdueTasks(list);
                 break;
-            case 13 :
+            }
+            case 13 :{
+                if (list==NULL || list->current==NULL){
+                    printf("No current task to renew.\n");
+                    break;
+                }
+                char date_str[16];
+                int d=0, m=0, y=0;
+                printf("Current task: \"%s\" (Deadline: %02d/%02d/%04d)",
+                list->current->task.title,
+                list->current->task.deadline.day,
+                list->current->task.deadline.month,
+                list->current->task.deadline.year);
+                printf("Enter new deadline (DD/MM/YYYY): ");
+                if(scan("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d", &d,&m,&y) != 3 ||
+                !isDateValid(d,m,y)){
+                    printf("Invalid date format or calendar date.\n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {}
+                    break;
+                }
+
+                Date new_deadline = {d,m,y};
+                Date today = getCurrentDate();
+
+                if(isDateAfter(today,new_deadline)){
+                    printf("Error: New deadline cannot be earlier than today (%02d/%02d/%04d).\n",
+                    today.day, today.month, today.year);
+                    break;
+                }
+                list->current->task.deadline = new_deadline;
+                if (strcmp(list->current->task.status, "OVERDUE")==0){
+                    snprintf(list->current->task.status, sizeof(list->current->task.status), "PENDING");
+                }
+                printf("Deadline update to %02d/%02d/%04d (Status: %s).\n",d,m,y, list->current->task.status);
                 break;
-            case 14 :
+            }
+                
+            case 14 :{
+                if(list == NULL || list->head == NULL || list->size == 0){
+                    printf("No tasks in the list.\n");
+                    break;
+                }
+
+                char confirm[16];
+                printf("Delete ALL overdue tasks pemanently (cannot be undone)? (y/n): ");
+                if(scanf("%15s", confirm) != 1){
+                    printf("Invalid input.\n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {}
+                    break;
+                }
+                if(confirm[0] != 'y' && confirm[0] != 'Y'){
+                    printf("Cancelled.\n");
+                    break;
+                }
+
+                int deleted_count = deleteOverdueTasks(list);
+                printf("Deleted %d overdue task(s).\n");
                 break;
-            case 15 :
+            }
+            case 15 :{
+                if(list == NULL || list->head == NULL || list->size == 0){
+                    printf("No tasks in list");
+                    break;
+                }
+
+                int sub = 0;
+                printf("Statistics:\n");
+                printf("1. Highest priority task(s)\n");
+                printf("2. Total estimated time\n");
+                printf("3. Overdue task count\n");
+                printf("Choice: ");
+                if(scanf("%d", &sub) != 1){
+                    printf("Invalid choice. \n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {}
+                    break;
+                }
+                if (sub == 1){
+                    displayHighestPriorityTask(list);
+                }
+                else if(sub == 2){
+                    int total_time = getTotalEstimatedTime(list);
+                    printf("Total estimated time: %d minutes.\n", total_time);
+                }
+                else if (sub == 3){
+                    int overdue = countOverdueTasks(list);
+                    printf("Overdue tasks: %d.\n");
+                }
+                else{
+                    printf("Invalid statistics option.\n");
+                }
                 break;
-            case 16 :
+            }
+            case 16 :{
+                if(list == NULL){
+                    printf("Task list is not initialized.\n");
+                    break;
+                }
+                char filename[256];
+                printf("Enter filename to load: ");
+                if (scanf(" %255[^\n]", filename) != 1){
+                    printf("Invalid filename.\n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {}
+                    break;
+                }
+                FILE* fp = fopen(filename, "r");
+                if(fp == NULL){
+                    printf("Error: Could not open file \"%s\".\n", filename);
+                    break;
+                }
+                fclose(fp);
+
+                freeTaskList(list);
+                list->head = NULL;
+                list->tail = NULL;
+                list->current = NULL;
+                list->size = 0;
+
+                loadTasksFromFile(list, filename);
+                list->current = list->head;
+
+                clearUndoHistory(&undo);
+
+                printf("Loaded tasks from \"%s\" (%d task(s)). \n",filename, list->size);
                 break;
-            case 17 :
+            }
+            case 17 :{
+                if(list == NULL){
+                    printf("Task list is not initialized.\n");
+                    break;
+                }
+                char filename[256];
+                printf("Enter filename to save: ");
+                if(scanf(" %255[^\n]", filename) != 1){
+                    printf("Invalid filename.\n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {}
+                    break;
+                }
+                saveToFile(list,filename);
                 break;
+            }
         
             default:
                 break;
