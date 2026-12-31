@@ -11,6 +11,8 @@ int main(){
     Date today = getCurrentDate();
     int option = 1;
     while (option != 0){
+        printf("\n");
+        printf("\n");
         printf ("Διαχείριση εργασιών [Σήμερα: %02d/%02d/%04d]\n",  today.day, today.month, today.year);
         printf("1.Ολοκλήρωση τρέχουσας εργασίας\n");
         printf("2.Επόμενη εργασία\n");
