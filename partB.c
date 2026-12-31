@@ -203,7 +203,7 @@ int loadTasksFromFile(TaskList* list, const char* filename){
         }
         Task t = {0};
         char date_str[16] = {0};
-        int parsed = sscanf(line, "%d|%49[^|]|%d|%d|%15[^|]|%14[^\n]",
+        int parsed = sscanf(line, "%d|%49[^/]|%d|%d|%15[^/]|%14[^\n]",
                     &t.id, t.title, &t.priority, &t.duration, date_str, t.status);
 
         if(parsed != 6){
