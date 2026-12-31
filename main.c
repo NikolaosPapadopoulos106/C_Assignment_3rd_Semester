@@ -192,6 +192,12 @@ int main(){
                     printf("Invalid date.\n");
                     break;
                 }
+                if (isDateAfter(today, t.deadline)) {
+                    printf("Error: Deadline cannot be earlier than today (%02d/%02d/%04d).\n",
+                    today.day, today.month, today.year);
+                    break;
+                }
+                snprintf(t.status, sizeof(t.status), "PENDING");
                 int max_id = 0;
                 for (Node* curr = list->head; curr != NULL; curr = curr->next){
                     if(curr->task.id > max_id){

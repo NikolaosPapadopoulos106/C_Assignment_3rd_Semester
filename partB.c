@@ -155,7 +155,7 @@ static int is_leap_year(int year){
     return (year%4 == 0 && year%100 != 0) || (year%400 == 0);
 }
 int isDateValid(int day, int month, int year){
-    if(year<1 || month<1 || month>12 || day<1){
+    if(year<2000 || month<1 || month>12 || day<1){
         return 0 ;
     }
     static const int days_in_month[13] = {
