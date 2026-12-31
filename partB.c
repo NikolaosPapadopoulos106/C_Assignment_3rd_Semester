@@ -202,22 +202,19 @@ int loadTasksFromFile(TaskList* list, const char* filename){
             continue;
         }
         Task t = {0};
-        char date_str[16] = {0};
-        int parsed = sscanf(line, "%d/%49[^/]|%d/%d/%15[^/]/%14[^\n]",
-                    &t.id, t.title, &t.priority, &t.duration, date_str, t.status);
+        int parsed = sscanf(line, "%d/%49[^/]/%d/%d/%d/%d/%d/%14[^\n]",
+                            &t.id, t.title, &t.priority, &t.duration,
+                            &t.deadline.day, &t.deadline.month, &t.deadline.year, t.status);
 
-        if(parsed != 6){
+        if (parsed != 8) {
             fprintf(stderr, "Skipping malformed line: %s\n", line);
             continue;
         }
-        int d,m,y;
-        if (sscanf(date_str, "%d/%d/%d", &d, &m, &y) != 3 || !isDateValid(d,m,y)){
-            fprintf(stderr, "Skipping task %d due to invalid date: %s\n", t.id, date_str);
+        if (!isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)) {
+            fprintf(stderr, "Skipping task %d due to invalid date: %02d/%02d/%04d\n",
+                    t.id, t.deadline.day, t.deadline.month, t.deadline.year);
             continue;
         }
-        t.deadline.day = d;
-        t.deadline.month = m;
-        t.deadline.year = y;
 
         addTask(list, t);
         loaded++;
