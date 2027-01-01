@@ -1,5 +1,5 @@
-//ΑΝΑΣΤΑΣΙΟΣ ΚΟΝΤΟΣ
-//ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ
+//ΑΝΑΣΤΑΣΙΟΣ ΚΟΝΤΟΣ 3212024099
+//ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ 3212024171
 
 #ifndef DEFS_H
 #define DEFS_H
@@ -54,27 +54,14 @@ typedef struct {
 //Declaration of Function Prototypes
 //1.1
 Date getCurrentDate(void);
-static inline int isDateAfter(Date d1, Date d2) {
-    if (d1.year != d2.year) return d1.year > d2.year;
-    if (d1.month != d2.month) return d1.month > d2.month;
-    return d1.day > d2.day;
-}
+int isDateAfter(Date d1, Date d2);
+int daysBetween(Date d1, Date d2);
 static inline void format_date(Date today, char* buf, size_t size){
     snprintf(buf,size, "%02d/%02d/%04d", today.day, today.month, today.year);
 }
 
 //2.1
-static inline TaskList* createTaskList(void){
-    TaskList* list = (TaskList*)malloc(sizeof(TaskList));
-    if (list == NULL) {
-        return NULL;
-    }
-    list->head = NULL;
-    list->tail = NULL;
-    list->current = NULL;
-    list->size = 0;
-    return list;
-}
+TaskList* createTaskList(void);
 void addTask(TaskList* list, Task task);
 void addTaskAt(TaskList* list, Task task, int position);
 void deleteTask(TaskList* list, int position, UndoStack* us);
@@ -100,6 +87,8 @@ int countOverdueTasks(TaskList* list);
 //2.5
 int isDateValid(int d, int m, int y);
 int loadTasksFromFile(TaskList* list, const char* filename);
+int checkOverdueTasks(TaskList* list);
+void renewDeadline(TaskList* list);
 int deleteOverdueTasks(TaskList* list);
 void displayOverdueTasks(TaskList* list);
 int saveToFile(const TaskList* list, const char* filename);
