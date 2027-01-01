@@ -2,6 +2,8 @@
 //ΝΙΚΟΛΑΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "defs.h"
 
 int main(){
@@ -11,6 +13,8 @@ int main(){
     Date today = getCurrentDate();
     int option = 1;
     while (option != 0){
+        today = getCurrentDate();
+        checkOverdueTasks(list);
         printf("\n");
         printf("\n");
         printf ("Διαχείριση εργασιών [Σήμερα: %02d/%02d/%04d]\n",  today.day, today.month, today.year);
@@ -33,12 +37,22 @@ int main(){
         printf("17.Αποθήκευση σε αρχείο\n");
         printf("0.Έξοδος\n");
         printf("Εισάγετε επιλογή: ");
-        scanf("%d", &option);
+        if (scanf("%d", &option) != 1){
+            printf("Εσφαλμένη επιλογή, ξαναδοκιμάστε\n");
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF){}
+                option = -1;
+                continue;
+        }
 
         while (option <0 || option > 17){ 
             printf("Εσφαλμένη επιλογή, ξαναδοκιμάστε\n");
             printf("Εισάγετε επιλογή: ");
-            scanf("%d", &option);
+            if (scanf("%d", &option) !=1){
+                int ch;
+                while ((ch = getchar()) != '\n' && ch != EOF){}
+                option = -1;
+            }
         }
         
         switch (option)
@@ -61,7 +75,7 @@ int main(){
                 Task completed_copy = list->current->task;
                 snprintf(completed_copy.status, sizeof(completed_copy.status), "COMPLETED");
 
-                pushUndo(&undo, completed_copy, "COMPLETED", pos);
+                pushUndo(&undo, completed_copy, "COMPLETE", pos);
                 Node* target = list->current;
                 Node* next_curr = (target->next != NULL) ? target->next : target->prev;
 
@@ -121,13 +135,13 @@ int main(){
                 }
                 int pos = 0;
                 printf("Enter position (1-%d): ", list->size);
-                if(scanf("%d", &pos) !=1){
+                if(scanf("%d", &pos) !=1 || pos < 1 || pos > list->size){
                     printf("Invalid input.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
-                goToTask(list,pos);
+                goToTask(list,pos - 1);
                 if(list->current != NULL){
                     printf("Moved to position %d: \"%s\".\n", pos, list->current->task.title);
                 }
@@ -192,11 +206,7 @@ int main(){
                     printf("Invalid date.\n");
                     break;
                 }
-                if (isDateAfter(today, t.deadline)) {
-                    printf("Error: Deadline cannot be earlier than today (%02d/%02d/%04d).\n",
-                    today.day, today.month, today.year);
-                    break;
-                }
+              
                 snprintf(t.status, sizeof(t.status), "PENDING");
                 int max_id = 0;
                 for (Node* curr = list->head; curr != NULL; curr = curr->next){
@@ -229,7 +239,7 @@ int main(){
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
             }
-            addTaskAt(list,t,pos);
+            addTaskAt(list,t,pos - 1);
             printf("Task #%d \"%s\" added at position %d.\n", t.id, t.title, pos);
             
            
@@ -391,7 +401,7 @@ int main(){
                     break;
                 }
 
-                int deleted_count = deleteOverdueTasks(list, &undo);
+                int deleted_count = deleteOverdueTasks(list);
                 printf("Deleted %d overdue task(s).\n", deleted_count);
                 break;
             }
@@ -450,10 +460,11 @@ int main(){
                 fclose(fp);
 
                 freeTaskList(list);
-                list->head = NULL;
-                list->tail = NULL;
-                list->current = NULL;
-                list->size = 0;
+                list = createTaskList();
+                if (list == NULL){
+                    printf("Error: Memory allocation failed\n");
+                    break;
+                }
 
                 loadTasksFromFile(list, filename);
                 list->current = list->head;
