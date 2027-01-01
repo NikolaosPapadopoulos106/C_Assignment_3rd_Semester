@@ -100,7 +100,7 @@ int countOverdueTasks(TaskList* list);
 //2.5
 int isDateValid(int d, int m, int y);
 int loadTasksFromFile(TaskList* list, const char* filename);
-int deleteOverdueTasks(TaskList* list, UndoStack* us);
+int deleteOverdueTasks(TaskList* list);
 void displayOverdueTasks(TaskList* list);
 int saveToFile(const TaskList* list, const char* filename);
 //Auxiliary Function Prototypes
