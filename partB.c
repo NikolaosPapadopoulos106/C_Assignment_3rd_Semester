@@ -19,7 +19,7 @@ int isDateAfter(Date d1, Date d2){
 
 void displayOverdueTasks(TaskList *list){
     if(list==NULL || list->head == NULL){
-        printf("No tasks found\n");
+        printf("Καμία εργασία στην λίστα\n");
         return;
     }  
 
@@ -28,14 +28,14 @@ void displayOverdueTasks(TaskList *list){
     int temp = 0;
 
     for (Node* curr = list->head; curr != NULL; curr = curr->next, pos++){
-        if (strcmp(curr->task.status, "OVERDUE") == 0){
+        if (strcmp(curr->task.status, "ΕΚΠΡΟΘΕΣΜΗ") == 0){
             int late = daysBetween(curr->task.deadline, today);
-                printf("%d. [ID: %d] %s | (Deadline: %02d/%02d/%04d) | %d days late\n",pos, curr->task.id, curr->task.title, curr->task.deadline.day, curr->task.deadline.month, curr->task.deadline.year, late);
+                printf("%d. [ID: %d] %s | (Προθεσμία: %02d/%02d/%04d) | %d ημέρες εκπρόθεσμη\n",pos, curr->task.id, curr->task.title, curr->task.deadline.day, curr->task.deadline.month, curr->task.deadline.year, late);
                 temp = 1;
         }    
     }
     if (!temp)
-        printf("No overdue tasks found\n");
+        printf("Δεν βρέθηκαν εκπρόθεσμες εργασίες\n");
 }
 
 int checkOverdueTasks(TaskList *list){
@@ -47,9 +47,9 @@ int checkOverdueTasks(TaskList *list){
     int overdue_count=0;
 
     for (Node* curr = list->head; curr!=NULL; curr=curr->next){
-        if(strcmp(curr->task.status, "PENDING") == 0 && isDateAfter(today, curr->task.deadline)){
-            snprintf(curr->task.status, sizeof(curr->task.status), "OVERDUE");
-            printf("Task : %s is overdue\n", curr->task.title);
+        if(strcmp(curr->task.status, "ΑΝΑΜΕΝΕΤΑΙ") == 0 && isDateAfter(today, curr->task.deadline)){
+            snprintf(curr->task.status, sizeof(curr->task.status), "ΕΚΠΡΟΘΕΣΜΗ");
+            printf("Εργασία : %s είναι εκπρόθεσμη\n", curr->task.title);
             overdue_count++;
         }
     }
@@ -65,7 +65,7 @@ int deleteOverdueTasks(TaskList *list){
 
     while (curr!=NULL){
         Node* next_node = curr->next;
-        if(strcmp(curr->task.status, "OVERDUE") == 0){
+        if(strcmp(curr->task.status, "ΕΚΠΡΟΘΕΣΜΗ") == 0){
             if (list->current == curr){
                 list->current = (curr->next != NULL) ? curr->next : curr->prev;
             }
@@ -90,18 +90,18 @@ int deleteOverdueTasks(TaskList *list){
 
 void renewDeadline(TaskList *list){
     if(list == NULL || list->current ==NULL){
-        printf("No renewable tasks\n");
+        printf("Καμία ανανεώσιμη εργασία\n");
         return;
     }
     
-    printf("current tasks: -%s- | (Deadline: %02d/%02d/%04d) | Status: %s\n", list->current->task.title, list->current->task.deadline.day, list->current->task.deadline.month, list->current->task.deadline.year, list->current->task.status);    
+    printf("τρέχων εργασία: -%s- | (Προθεσμία: %02d/%02d/%04d) | Κατάσταση: %s\n", list->current->task.title, list->current->task.deadline.day, list->current->task.deadline.month, list->current->task.deadline.year, list->current->task.status);    
 
     char date_str[16];
     int d = 0, m = 0, y = 0;
     char extra;
-    printf("Please type in a new deadline (DD/MM/YYYY): ");
+    printf("Πληκτρολογήστε νεα προθεσμία (DD/MM/YYYY): ");
     if (scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d%c", &d, &m, &y, &extra) != 3 || !isDateValid(d, m, y)){
-        printf("Invalid date format or calendar date\n");
+        printf("Εσφαλμένος τύπος ημερομηνίας ή ημερομηνία\n");
         int temp;
         while ((temp = getchar()) != '\n' && temp != EOF){}
         return;
@@ -110,15 +110,15 @@ void renewDeadline(TaskList *list){
     Date new_deadline = {d, m, y};
     Date today = getCurrentDate();
     if (isDateAfter(today, new_deadline)){
-        printf("New deadline cannot be earlier than today %02d/%02d/%04d\n", today.day, today.month, today.year);
+        printf("Καινούργια προθεσμία δεν μπορεί να είναι νωρίτερα απο σήμερα %02d/%02d/%04d\n", today.day, today.month, today.year);
         return;
     }
 
     list->current->task.deadline = new_deadline;
-    if (strcmp(list->current->task.status, "OVERDUE") == 0)
-        snprintf(list->current->task.status, sizeof(list->current->task.status), "PENDING");
+    if (strcmp(list->current->task.status, "ΕΚΠΡΟΘΕΣΜΗ") == 0)
+        snprintf(list->current->task.status, sizeof(list->current->task.status), "ΑΝΑΜΕΝΕΤΑΙ");
     
-    printf("Deadline has been updated to %02d/%02d/%04d | Status: %s\n", d, m, y, list->current->task.status);
+    printf("Προθεσμία ενημερώθηκε σε %02d/%02d/%04d | Κατάσταση: %s\n", d, m, y, list->current->task.status);
 }
 
 static int is_leap_year(int year){
@@ -174,7 +174,7 @@ void clearUndoHistory(UndoStack* us){
 
 void displayUndoHistory(UndoStack* us){
     if(us == NULL || us->top <0){
-        printf("Undo history is empty.\n");
+        printf("Το ιστορικό αναίρεσης είναι κενό.\n");
         return;
     }
     UndoStack temp;
@@ -182,7 +182,7 @@ void displayUndoHistory(UndoStack* us){
     int idx = 1;
     while (us->top >= 0) {
         UndoAction act = us->actions[us->top--];
-        printf("%d. [%s] %s (pos %d)\n", idx++, act.actionType, act.task.title, act.position + 1);
+        printf("%d. [%s] %s (θέση %d)\n", idx++, act.actionType, act.task.title, act.position + 1);
         temp.actions[++temp.top] = act;
     }
     while (temp.top >= 0){
@@ -192,21 +192,21 @@ void displayUndoHistory(UndoStack* us){
 
 void undoLastAction(TaskList* list, UndoStack* us) {
     if (list == NULL || us == NULL || us->top < 0) {
-        printf("Nothing to undo.\n");
+        printf("Τίποτα για αναίρεση.\n");
         return;
     }
     UndoAction act = us->actions[us->top--];
-    if (strcmp(act.actionType, "COMPLETE") == 0) {
+    if (strcmp(act.actionType, "ΟΛΟΚΛΗΡΩΜΕΝΗ") == 0) {
         Date today = getCurrentDate();
         if (isDateAfter(today, act.task.deadline)){
-            snprintf(act.task.status, sizeof(act.task.status), "OVERDUE");
-            printf("Note: \"%s\" deadline has passed, restored as OVERDUE\n", act.task.title);
+            snprintf(act.task.status, sizeof(act.task.status), "ΕΚΠΡΟΘΕΣΜΗ");
+            printf("Σημείωση: \"%s\" η προθεσμία έχει περάσει, αποκαταστάθηκε ως ΕΚΠΡΟΘΕΣΜΗ\n", act.task.title);
         }else {
-            snprintf(act.task.status, sizeof(act.task.status), "PENDING");
-            printf("Task: \"%s\" restored as PENDING\n", act.task.title);
+            snprintf(act.task.status, sizeof(act.task.status), "ΑΝΑΜΕΝΕΤΑΙ");
+            printf("Εργασία: \"%s\" αποκαταστάθηκε ως ΑΝΑΜΕΝΕΤΑΙ\n", act.task.title);
         }
     } else {
-        printf("Task \"%s\" restored\n", act.task.title);
+        printf("Εργασία \"%s\" αποκαταστάθηκε\n", act.task.title);
     }
     if (act.position < 0 || act.position > list->size){
         addTask(list, act.task);
@@ -237,7 +237,7 @@ int saveToFile(const TaskList* list, const char* filename){
     }
     FILE* fp = fopen(filename, "w");
     if (fp == NULL){
-        perror("Failed to open file for writing");
+        perror("Σφάλμα εγγραφής");
         return 0;
     }
     for (const Node* curr = list->head; curr!=NULL; curr = curr->next){
@@ -247,7 +247,7 @@ int saveToFile(const TaskList* list, const char* filename){
         fprintf(fp, "%d;%s;%d;%d;%s;%s\n", curr->task.id, curr->task.title, curr->task.priority, curr->task.duration, deadline_str, curr->task.status);
     }
     fclose(fp);
-    printf("Tasks saved to: -%s-\n", filename);
+    printf("Οι εργασίες αποθηκευτικάν στο: -%s-\n", filename);
     return 1;
 }
 
@@ -257,7 +257,7 @@ int loadTasksFromFile(TaskList* list, const char* filename){
     }
     FILE* fp = fopen(filename, "r");
     if (fp == NULL){
-        perror("failed to open file for reading");
+        perror("Σφάλμα ανάγνωσης");
         return 0;
     }
     char line [256];
@@ -273,27 +273,27 @@ int loadTasksFromFile(TaskList* list, const char* filename){
                             &t.deadline.day, &t.deadline.month, &t.deadline.year, t.status);
 
         if (parsed != 8) {
-            fprintf(stderr, "Skipping malformed line: %s\n", line);
+            fprintf(stderr, "Παράληψη λαθος συντακτικής γραμμής στο αρχείο: %s\n", line);
             continue;
         }
         if (!isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)) {
-            fprintf(stderr, "Skipping task %d due to invalid date: %02d/%02d/%04d\n",
+            fprintf(stderr, "Παράληψη εργασίας %d λόγο εσφαλμένης ημερομηνίας: %02d/%02d/%04d\n",
                     t.id, t.deadline.day, t.deadline.month, t.deadline.year);
             continue;
         }
 
         if (t.priority < 1 || t.priority > 3) {
-            fprintf(stderr, "Skipping task %d due to invalid priority: %d\n", t.id, t.priority);
+            fprintf(stderr, "Παράληψη εργασίας %d λόγο εσφαλμένης προτεραιότητας: %d\n", t.id, t.priority);
                 continue;
         }
         if (t.duration < 0) {
-            fprintf(stderr, "Skipping task %d due to invalid duration: %d\n", t.id, t.duration);
+            fprintf(stderr, "Παράληψη εργασίας %d λόγο εσφαλμένης διάρκειας: %d\n", t.id, t.duration);
                 continue;
         }
-        if (strcmp(t.status, "PENDING") != 0 &&
-            strcmp(t.status, "OVERDUE") != 0 &&
-            strcmp(t.status, "COMPLETED") != 0) {
-            fprintf(stderr, "Skipping task %d due to invalid status: %s\n", t.id, t.status);
+        if (strcmp(t.status, "ΑΝΑΜΕΝΕΤΑΙ") != 0 &&
+            strcmp(t.status, "ΕΚΠΡΟΘΕΣΜΗ") != 0 &&
+            strcmp(t.status, "ΟΛΟΚΛΗΡΩΘΗΚΕ") != 0) {
+            fprintf(stderr, "Παράληψη εργασίας %d λόγο εσφαλμένης κατάστασης: %s\n", t.id, t.status);
                 continue;
         }
         addTask(list, t);
