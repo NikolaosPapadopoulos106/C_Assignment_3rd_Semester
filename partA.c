@@ -7,7 +7,7 @@
 #include <time.h>
 #include "defs.h"
 
-TaskList* createTaskList(){
+TaskList* createTaskList(void){
     TaskList* list = malloc(sizeof(TaskList));
     if (list == NULL)
         return NULL;
@@ -18,7 +18,7 @@ TaskList* createTaskList(){
     return list;
 }
 
-Date getCurrentDate(){
+Date getCurrentDate(void){
  // time(NULL): επιστρέφει την τρέχουσα χρονική στιγμή ως αριθμό
  // δευτερολέπτων από την 1/1/1970 (τύπος time_t)
  time_t t = time(NULL);
