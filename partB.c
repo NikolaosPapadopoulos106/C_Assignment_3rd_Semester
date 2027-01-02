@@ -19,7 +19,7 @@ int isDateAfter(Date d1, Date d2){
 
 void displayOverdueTasks(TaskList *list){
     if(list==NULL || list->head == NULL){
-        printf("No tasks found");
+        printf("No tasks found\n");
         return;
     }  
 
@@ -56,33 +56,32 @@ int checkOverdueTasks(TaskList *list){
     return overdue_count;
 }
 
-static int is_node_overdue(const Node* node, int today_num){
-    if(node==NULL || strcmp(node->task.status, "COMPLETED")==0){
-        return 0;
-    }
-    int task_num = node->task.deadline.year*10000
-                     + node->task.deadline.month *100
-                     + node->task.deadline.day;
-    return task_num <today_num;
-}
-
-int deleteOverdueTasks(TaskList *list, UndoStack* us){
+int deleteOverdueTasks(TaskList *list){
     if(list==NULL || list->head == NULL){
         return 0;
     }    
     int removed = 0;
-    Date today = getCurrentDate();
-    int today_num = today.year*10000 + today.month*100 + today.day;
     Node* curr = list->head;
-    int index = 0;
+
     while (curr!=NULL){
         Node* next_node = curr->next;
-        if(is_node_overdue(curr, today_num)){
-            deleteTask(list,index,us);
+        if(strcmp(curr->task.status, "OVERDUE") == 0){
+            if (list->current == curr){
+                list->current = (curr->next != NULL) ? curr->next : curr->prev;
+            }
+            if (curr->prev != NULL){
+                curr->prev->next = curr->next;
+            }else {
+                list->head = curr->next;
+            }
+            if (curr->next != NULL){
+                curr->next->prev = curr->prev;
+            }else {
+                list->tail = curr->prev;
+            }
+            free(curr);
+            list->size--;
             removed++;
-        }
-        else{
-            index++;
         }
         curr = next_node;
     }
@@ -99,12 +98,13 @@ void renewDeadline(TaskList *list){
 
     char date_str[16];
     int d = 0, m = 0, y = 0;
+    char extra;
     printf("Please type in a new deadline (DD/MM/YYYY): ");
-    if (scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d", &d, &m, &y) != 3 || !isDateValid(d, m, y)){
+    if (scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d%c", &d, &m, &y, &extra) != 3 || !isDateValid(d, m, y)){
         printf("Invalid date format or calendar date\n");
         int temp;
         while ((temp = getchar()) != '\n' && temp != EOF){}
-            return;
+        return;
     }
 
     Date new_deadline = {d, m, y};
@@ -119,6 +119,10 @@ void renewDeadline(TaskList *list){
         snprintf(list->current->task.status, sizeof(list->current->task.status), "PENDING");
     
     printf("Deadline has been updated to %02d/%02d/%04d | Status: %s\n", d, m, y, list->current->task.status);
+}
+
+static int is_leap_year(int year){
+    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
 
 static long dateToDays(Date d) {
@@ -137,9 +141,30 @@ static long dateToDays(Date d) {
 int daysBetween(Date d1, Date d2){
     long diff = dateToDays(d2) - dateToDays(d1);
     if (diff < 0){
-        diff =- diff;
+        diff = -diff;
     }
     return (int)diff;
+}
+
+void pushUndo(UndoStack* us, Task task, char* actionType, int position){
+    if (us == NULL || actionType == NULL)
+        return;
+
+    if (us->top >= 9){
+        UndoStack temp;
+        temp.top = -1;
+        while (us->top >= 0){
+            temp.actions[++temp.top] = us->actions[us->top--];
+        }
+        temp.top--;
+        while (temp.top >= 0){
+            us->actions[++us->top] = temp.actions[temp.top--];
+        }
+    }
+    us->top++;
+    us->actions[us->top].task = task;
+    snprintf(us->actions[us->top].actionType, sizeof(us->actions[us->top].actionType), "%s", actionType);
+    us->actions[us->top].position = position;
 }
 
 void clearUndoHistory(UndoStack* us){
@@ -152,10 +177,16 @@ void displayUndoHistory(UndoStack* us){
         printf("Undo history is empty.\n");
         return;
     }
-    for (int i = us->top; i >= 0; i--) {
-        UndoAction act = us->actions[i];
-        printf("%d. [%s] %s (pos %d)\n",
-               us->top - i + 1, act.actionType, act.task.title, act.position + 1);
+    UndoStack temp;
+    temp.top = -1;
+    int idx = 1;
+    while (us->top >= 0) {
+        UndoAction act = us->actions[us->top--];
+        printf("%d. [%s] %s (pos %d)\n", idx++, act.actionType, act.task.title, act.position + 1);
+        temp.actions[++temp.top] = act;
+    }
+    while (temp.top >= 0){
+        us->actions[++us->top] = temp.actions[temp.top--];
     }
 }
 
@@ -165,18 +196,29 @@ void undoLastAction(TaskList* list, UndoStack* us) {
         return;
     }
     UndoAction act = us->actions[us->top--];
-    if (strcmp(act.actionType, "COMPLETED") == 0) {
-        snprintf(act.task.status, sizeof(act.task.status), "Pending");
-    }
-    if (act.position < 0 || act.position > list->size) {
-        addTask(list, act.task);
+    if (strcmp(act.actionType, "COMPLETE") == 0) {
+        Date today = getCurrentDate();
+        if (isDateAfter(today, act.task.deadline)){
+            snprintf(act.task.status, sizeof(act.task.status), "OVERDUE");
+            printf("Note: \"%s\" deadline has passed, restored as OVERDUE\n", act.task.title);
+        }else {
+            snprintf(act.task.status, sizeof(act.task.status), "PENDING");
+            printf("Task: \"%s\" restored as PENDING\n", act.task.title);
+        }
     } else {
+        printf("Task \"%s\" restored\n", act.task.title);
+    }
+    if (act.position < 0 || act.position > list->size){
+        addTask(list, act.task);
+    }else {
         addTaskAt(list, act.task, act.position);
     }
 }
+ 
+
 
 int isDateValid(int day, int month, int year){
-    if(year<2000 || month<1 || month>12 || day<1){
+    if(year < 1 || month < 1 || month > 12 || day < 1){
         return 0 ;
     }
     static const int days_in_month[13] = {
@@ -195,16 +237,17 @@ int saveToFile(const TaskList* list, const char* filename){
     }
     FILE* fp = fopen(filename, "w");
     if (fp == NULL){
-        perror("Failled to open file for writing");
+        perror("Failed to open file for writing");
         return 0;
     }
     for (const Node* curr = list->head; curr!=NULL; curr = curr->next){
         char deadline_str[16];
         snprintf(deadline_str, sizeof(deadline_str), "%02d/%02d/%04d",
          curr->task.deadline.day, curr->task.deadline.month, curr->task.deadline.year);
-        fprintf(fp, "%d/%s/%d/%d/%s/%s\n", curr->task.id, curr->task.title, curr->task.priority, curr->task.duration, deadline_str, curr->task.status);
+        fprintf(fp, "%d;%s;%d;%d;%s;%s\n", curr->task.id, curr->task.title, curr->task.priority, curr->task.duration, deadline_str, curr->task.status);
     }
     fclose(fp);
+    printf("Tasks saved to: -%s-\n", filename);
     return 1;
 }
 
@@ -225,7 +268,7 @@ int loadTasksFromFile(TaskList* list, const char* filename){
             continue;
         }
         Task t = {0};
-        int parsed = sscanf(line, "%d/%49[^/]/%d/%d/%d/%d/%d/%14[^\n]",
+        int parsed = sscanf(line, "%d;%49[^;]; %d; %d; %d/%d/%d; %14s",
                             &t.id, t.title, &t.priority, &t.duration,
                             &t.deadline.day, &t.deadline.month, &t.deadline.year, t.status);
 
@@ -239,6 +282,20 @@ int loadTasksFromFile(TaskList* list, const char* filename){
             continue;
         }
 
+        if (t.priority < 1 || t.priority > 3) {
+            fprintf(stderr, "Skipping task %d due to invalid priority: %d\n", t.id, t.priority);
+                continue;
+        }
+        if (t.duration < 0) {
+            fprintf(stderr, "Skipping task %d due to invalid duration: %d\n", t.id, t.duration);
+                continue;
+        }
+        if (strcmp(t.status, "PENDING") != 0 &&
+            strcmp(t.status, "OVERDUE") != 0 &&
+            strcmp(t.status, "COMPLETED") != 0) {
+            fprintf(stderr, "Skipping task %d due to invalid status: %s\n", t.id, t.status);
+                continue;
+        }
         addTask(list, t);
         loaded++;
     }
