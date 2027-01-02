@@ -70,12 +70,12 @@ int main(void){
                 
             case 2 :{
                 if(list == NULL || list->current == NULL){
-                    printf("No tasks in list.\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα.\n");
                     break;
                 }
 
                 if(list->current->next == NULL){
-                    printf("Already on the last task.\n");
+                    printf("Ήδη στην τελευταία εργασία.\n");
                     break;
                 }
                 nextTask(list);
@@ -84,7 +84,7 @@ int main(void){
                 
             case 3 :{
                 if(list == NULL || list->current == NULL){
-                    printf("No tasks in list.\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα.\n");
                     break;
                 }
                 previousTask(list);
@@ -92,7 +92,7 @@ int main(void){
             }
             case 4 :{
                 if(list == NULL){
-                    printf("Task list is not initialized.\n");
+                    printf("Η λίστα εργασιών δεν έχει αρχικοποιηθεί.\n");
                     break;
                 }
                 undoLastAction(list, &undo);
@@ -100,13 +100,13 @@ int main(void){
             }
             case 5 :{
                 if(list == NULL || list->head == NULL || list->size <=0){
-                    printf("Task list is empty.\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα.\n");
                     break;
                 }
                 int pos = 0;
-                printf("Enter position (1-%d): ", list->size);
+                printf("Εισαγωγή θέσης (1-%d): ", list->size);
                 if(scanf("%d", &pos) !=1 || pos < 1 || pos > list->size){
-                    printf("Invalid input.\n");
+                    printf("Εσφαλμένη είσοδος.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
@@ -116,7 +116,7 @@ int main(void){
             }
             case 6 :{
                 if(list == NULL || list->head == NULL || list->size == 0){
-                    printf("No tasks in the list.\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα.\n");
                     break;
                 }
                 displayTasks(list);
@@ -124,7 +124,7 @@ int main(void){
             }
             case 7 :{
                 if(list == NULL){
-                    printf("Task list is not initialized.\n");
+                    printf("Η λίστα εργασιών δεν έχει αρχικοποιηθεί.\n");
                     break;
                 }
                 Task t;
@@ -132,13 +132,13 @@ int main(void){
 
                 printf("Title: ");
                 if(scanf(" %49[^\n]", t.title)!= 1){
-                    printf("Invalid Title. \n");
+                    printf("Εσφαλμένος τίτλος. \n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
                 }
                 if (strchr(t.title, ';') != NULL){
-                    printf("Error: Title cannot contain ';'.\n");
+                    printf("Σφάλμα: Ο τίτλος δεν μπορεί να περιέχει ';'.\n");
                     break;
                 }
 
@@ -150,21 +150,21 @@ int main(void){
                     }
                 }
                 if(duplicate){
-                    printf("Error: A task with title \"%s\" already exists.\n", t.title);
+                    printf("Σφάλμα: Μια εργασία με τίτλο \"%s\" ήδη υπάρχει.\n", t.title);
                     break;
                 }
 
-                printf("Priority (1=High, 2=Medium, 3=Low): ");
+                printf("Προτεραιότητα (1=Υψηλή, 2=Μέτρια, 3=Χαμηλή): ");
                 if(scanf("%d", &t.priority) != 1 || t.priority <1 || t.priority >3){
-                    printf("Invalid priority.\n");
+                    printf("Εσφαλμένη προτεραιότητα.\n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
 
-                printf("Estimated duration (minutes): ");
+                printf("Εκτιμώμενη διάρκεια (σε λεπτά): ");
                 if(scanf("%d", &t.duration) != 1 || t.duration < 0){
-                    printf("Invalid duration.\n");
+                    printf("Εσφαλμένη διάρκεια.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
@@ -172,15 +172,15 @@ int main(void){
 
                 char date_str[16];
                 char extra;
-                printf("Deadline (DD/MM/YYYY): ");
+                printf("Προθεσμία (DD/MM/YYYY): ");
                 if (scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d%c", &t.deadline.day, &t.deadline.month, &t.deadline.year, &extra) != 3 ||!isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)) {
-                    printf("Invalid date.\n");
+                    printf("Εσφαλμένη ημερομηνία.\n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
               
-                snprintf(t.status, sizeof(t.status), "PENDING");
+                snprintf(t.status, sizeof(t.status), "ΑΝΑΜΕΝΕΤΑΙ");
                 int max_id = 0;
                 for (Node* curr = list->head; curr != NULL; curr = curr->next){
                     if(curr->task.id > max_id){
@@ -190,9 +190,9 @@ int main(void){
                 t.id = max_id +1;
                 
                 int mode = 0;
-                printf("Where to add?\n1. End of list\n2. Specific position\nChoice: ");
+                printf("Θέση προσθήκης?\n1. Τέλος της λίστα\n2. Συγκεκριμένη θέση\nΕπιλογή: ");
                 if(scanf("%d", &mode) != 1){
-                    printf("Invalid choice.\n");
+                    printf("Εσφαλμένη επιλογή.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
@@ -200,40 +200,40 @@ int main(void){
 
             if(mode == 1) {
                 addTask(list, t);
-                printf("Task #%d '%s' added at the end.\n", t.id, t.title);
+                printf("Εργασία #%d '%s' προστέθηκε στο τέλος.\n", t.id, t.title);
             }else if (mode == 2){
                 int pos = 0;
-                printf("Enter position(1-%d): ", list->size +1);
+                printf("Εισαγωγή θέση(1-%d): ", list->size +1);
                 if(scanf("%d", &pos) != 1 || pos < 1 || pos > list->size + 1){
-                    printf("Invalid position.\n");
+                    printf("Εσφαλμένη θέση.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
                 addTaskAt(list, t, pos - 1);
-                printf("Task #%d \"%s\" added at position %d.\n", t.id, t.title, pos);
+                printf("Εργασία #%d \"%s\" προστέθηκε στη θέση %d.\n", t.id, t.title, pos);
             }else {
-                printf("Invalid submenu choice.\n");
+                printf("Εσφαλμένη επιλογή υποεπιλογής.\n");
             }
             break;
 }
             
             case 8 :{
                 if(list == NULL || list->head == NULL || list->size <= 0){
-                    printf("Task list is empty.\n");
+                    printf("Η λίστα εργασίων είναι άδεια.\n");
                     break;
                 }
 
                 int pos = 0;
-                printf("Enter position to delete (1-%d): ", list->size);
+                printf("Εισαγωγή θέσης για διαγραφή(1-%d): ", list->size);
                 if(scanf("%d", &pos) !=1){
-                    printf("Invalid input.\n");
+                    printf("Εσφαλμένη είσοδος.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch!= EOF){}
                     break;
                 }
                 if (pos<1 || pos>list->size){
-                    printf("Invalid position. Must be between 1 and %d.\n", list->size);
+                    printf("Εσφαλμένη θέση. Πρέπει να είναι μεταξύ 1 και %d.\n", list->size);
                     break;
                 }
                 deleteTask(list, pos - 1, &undo);
@@ -241,42 +241,42 @@ int main(void){
             }
             case 9 :{
                 if(list == NULL || list->head == NULL){
-                    printf("Task list is empty.\n");
+                    printf("Η λίστα εργασίων είναι άδεια.\n");
                     break;
                 }
                 int mode = 0;
-                printf("Search by: \n1. Title\n2. Priority (1-3)\nChoice: ");
+                printf("Εύρεση με: \n1. Τίτλο\n2. Προτεραιότητα (1-3)\nΕπιλογή: ");
                 if (scanf("%d", &mode) != 1){
-                    printf("Invalid choice. \n");
+                    printf("Εσφαλμένη επιλογή. \n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
                 if(mode == 1){
                     char query[50];
-                    printf("Enter title: ");
+                    printf("Εισαγωγή τίτλου: ");
                     if(scanf(" %49[^\n]", query) !=1){
-                        printf("Invalid title\n");
+                        printf("Εσφαλμένος τίτλος\n");
                         int ch;
                         while ((ch = getchar()) != '\n' && ch != EOF){}
                         break;
                     }
                      Node* found = searchByTitle(list, query);
                      if (found == NULL){
-                        printf("Task \"%s\" not found.\n", query);
+                        printf("Εργασία \"%s\" δεν βρέθηκε.\n", query);
                      }
                      else {
                         const Task* t = &found->task;
-                        printf("Found [ID %d] %s | Priority: %d | Duration: %d min | Deadline: %02d/%02d/%04d | Status: %s\n",
+                        printf("Βρέθηκε [ID %d] %s | Προτεραιότητα: %d | Διάρκεια: %d λεπτά | Προθεσμία: %02d/%02d/%04d | Κατάσταση: %s\n",
                         t->id, t->title, t->priority, t->duration,
                         t->deadline.day, t->deadline.month, t->deadline.year, t->status);
                     }
                 }
                      else if (mode == 2) {
                         int prio = 0;
-                        printf("Enter priority (1-3): ");
+                        printf("Εισαγωγή προτεραιότητας (1-3): ");
                         if (scanf("%d", &prio) != 1 || prio < 1 || prio > 3) {
-                          printf("Invalid priority.\n");
+                          printf("Εσφαλμένη προτεραιότητα.\n");
                           int ch;
                          while ((ch = getchar()) != '\n' && ch != EOF) {}
                          break;
@@ -284,7 +284,7 @@ int main(void){
 
                 searchByPriority(list, prio);
                 } else {
-                     printf("Invalid search option.\n");
+                     printf("Εσφαλμένη επιλογή αναζήτησης.\n");
                  }
              break;
             }
@@ -295,7 +295,7 @@ int main(void){
             }
             case 11 :{
                 clearUndoHistory(&undo);
-                printf("Undo history cleared.\n");
+                printf("Εκκαθάριση ιστορικού αναίρεσης.\n");
                 break;
             }
                 
@@ -310,41 +310,41 @@ int main(void){
                 
             case 14 :{
                 if(list == NULL || list->head == NULL || list->size == 0){
-                    printf("No tasks in the list.\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα.\n");
                     break;
                 }
 
                 char confirm[16];
-                printf("Delete ALL overdue tasks permanently (cannot be undone)? (y/n): ");
+                printf("Διαγραφή ΟΛΩΝ τον εργασιών στην λίστα (δεν αναιρείται)? (y/n): ");
                 if(scanf("%15s", confirm) != 1){
-                    printf("Invalid input.\n");
+                    printf("Εσφαλμένη επιλογή.\n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
                 }
                 if(confirm[0] != 'y' && confirm[0] != 'Y'){
-                    printf("Cancelled.\n");
+                    printf("Ακυρώθηκε.\n");
                     break;
                 }
 
                 int deleted_count = deleteOverdueTasks(list);
-                printf("Deleted %d overdue task(s).\n", deleted_count);
+                printf("Διαγράφηκε(αν) %d εκπρόθεσμη(ες) εργασία(ες).\n", deleted_count);
                 break;
             }
             case 15 :{
                 if(list == NULL || list->head == NULL || list->size == 0){
-                    printf("No tasks in list\n");
+                    printf("Δεν υπάρχουν εργασίες στην λίστα\n");
                     break;
                 }
 
                 int sub = 0;
-                printf("Statistics:\n");
-                printf("1. Highest priority task(s)\n");
-                printf("2. Total estimated time\n");
-                printf("3. Overdue task count\n");
-                printf("Choice: ");
+                printf("Στατιστικά:\n");
+                printf("1. Εργασία(ες) υψηλότερης προτεραιότητας\n");
+                printf("2. Συνολικός εκτιμώμενος χρόνος\n");
+                printf("3. Αριθμός εκπρόθεσμων εργασίων\n");
+                printf("Επιλογή: ");
                 if(scanf("%d", &sub) != 1){
-                    printf("Invalid choice. \n");
+                    printf("Εσφαλμένη επιλογή. \n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
@@ -354,33 +354,33 @@ int main(void){
                 }
                 else if(sub == 2){
                     int total_time = getTotalEstimatedTime(list);
-                    printf("Total estimated time: %d minutes.\n", total_time);
+                    printf("Συνολικός εκτιμώμενος χρόνος: %d λεπτά.\n", total_time);
                 }
                 else if (sub == 3){
                     int overdue = countOverdueTasks(list);
-                    printf("Overdue tasks: %d.\n", overdue);
+                    printf("Εκπρόθεσμες εργασίες: %d.\n", overdue);
                 }
                 else{
-                    printf("Invalid statistics option.\n");
+                    printf("Εσφαλμένη επιλογή στατιστικών.\n");
                 }
                 break;
             }
             case 16 :{
                 if(list == NULL){
-                    printf("Task list is not initialized.\n");
+                    printf("Η λίστα εργασιών δεν έχει αρχικοποιηθεί.\n");
                     break;
                 }
                 char filename[256];
-                printf("Enter filename to load: ");
+                printf("Εισαγωγή ονόματος αρχείου για φόρτωση: ");
                 if (scanf(" %255[^\n]", filename) != 1){
-                    printf("Invalid filename.\n");
+                    printf("Εσφαλμένο όνομα αρχείου.\n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
                 }
                 FILE* fp = fopen(filename, "r");
                 if(fp == NULL){
-                    printf("Error: Could not open file \"%s\".\n", filename);
+                    printf("Σφάλμα: Δεν είναι δυνατό το άνοιγμα του αρχείου \"%s\".\n", filename);
                     break;
                 }
                 fclose(fp);
@@ -388,7 +388,7 @@ int main(void){
                 freeTaskList(list);
                 list = createTaskList();
                 if (list == NULL){
-                    printf("Error: Memory allocation failed\n");
+                    printf("Σφάλμα: Αποτυχία κατανομής μνήμης\n");
                     break;
                 }
 
@@ -397,18 +397,18 @@ int main(void){
 
                 clearUndoHistory(&undo);
 
-                printf("Loaded tasks from \"%s\" (%d task(s)). \n",filename, list->size);
+                printf("Επιτυχής φόρτωση αρχείων απο \"%s\" (%d εργασία(ες)). \n",filename, list->size);
                 break;
             }
             case 17 :{
                 if(list == NULL){
-                    printf("Task list is not initialized.\n");
+                    printf("Η λίστα αρχείων δεν έχει αρχικοποιηθεί.\n");
                     break;
                 }
                 char filename[256];
-                printf("Enter filename to save: ");
+                printf("Εισαγωγή ονόματος αρχείου για αποθήκευση: ");
                 if(scanf(" %255[^\n]", filename) != 1){
-                    printf("Invalid filename.\n");
+                    printf("Εσφαλμένο όνομα αρχείου.\n");
                     int ch;
                     while ((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
