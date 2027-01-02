@@ -6,7 +6,7 @@
 #include <string.h>
 #include "defs.h"
 
-int main(){
+int main(void){
     UndoStack undo;
     undo.top = -1;
     TaskList* list = createTaskList();
@@ -21,7 +21,7 @@ int main(){
         printf("1.Ολοκλήρωση τρέχουσας εργασίας\n");
         printf("2.Επόμενη εργασία\n");
         printf("3.Προηγούμενη εργασία\n");
-        printf("4.Αναίρεση τελευταίας εργασίας (Undo)\n");
+        printf("4.Αναίρεση τελευταίας ενέργειας (Undo)\n");
         printf("5.Μετάβαση σε θέση\n");
         printf("6.Προβολή εργασιών\n");
         printf("7.Προσθήκη εργασίας\n");
@@ -33,7 +33,7 @@ int main(){
         printf("13.Ανανέωση προθεσμίας τρέχουσας εργασίας\n");
         printf("14.Διαγραφή όλων των εκπρόθεσμων εργασιών\n");
         printf("15.Στατιστικά\n");
-        printf("16.Φόρτωση απο αρχείο\n");
+        printf("16.Φόρτωση από αρχείο\n");
         printf("17.Αποθήκευση σε αρχείο\n");
         printf("0.Έξοδος\n");
         printf("Εισάγετε επιλογή: ");
@@ -41,8 +41,8 @@ int main(){
             printf("Εσφαλμένη επιλογή, ξαναδοκιμάστε\n");
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF){}
-                option = -1;
-                continue;
+            option = -1;
+            continue;
         }
 
         while (option <0 || option > 17){ 
@@ -64,37 +64,7 @@ int main(){
                 return 0;
         
             case 1 :{
-                if(list == NULL || list->current == NULL){
-                    printf("No current task to complete.\n");
-                    break;
-                }
-                int pos = 0;
-                for(Node* it = list->head; it != NULL && it != list->current; it = it->next){
-                    pos++;
-                }
-                Task completed_copy = list->current->task;
-                snprintf(completed_copy.status, sizeof(completed_copy.status), "COMPLETED");
-
-                pushUndo(&undo, completed_copy, "COMPLETE", pos);
-                Node* target = list->current;
-                Node* next_curr = (target->next != NULL) ? target->next : target->prev;
-
-                if(target->prev != NULL){
-                    target->prev->next = target -> next;
-                }
-                else{
-                    list->head = target->next;
-                }
-                if(target->next != NULL){
-                    target->next->prev = target->prev;
-                }
-                else{
-                    list->tail = target->prev;
-                }
-                free(target);
-                list->size--;
-                list->current = next_curr;
-                printf("Task \"%s\" completed and removed from active list.\n",completed_copy.title);
+                completeTask(list, &undo);
                 break;
             }
                 
@@ -142,9 +112,6 @@ int main(){
                     break;
                 }
                 goToTask(list,pos - 1);
-                if(list->current != NULL){
-                    printf("Moved to position %d: \"%s\".\n", pos, list->current->task.title);
-                }
                 break;
             }
             case 6 :{
@@ -170,6 +137,11 @@ int main(){
                     while((ch = getchar()) != '\n' && ch != EOF) {}
                     break;
                 }
+                if (strchr(t.title, ';') != NULL){
+                    printf("Error: Title cannot contain ';'.\n");
+                    break;
+                }
+
                 int duplicate = 0;
                 for (Node* curr = list->head; curr != NULL; curr = curr->next){
                     if (strcmp(curr->task.title, t.title) == 0){
@@ -199,11 +171,12 @@ int main(){
                 }
 
                 char date_str[16];
+                char extra;
                 printf("Deadline (DD/MM/YYYY): ");
-                if(scanf("%15s", date_str) != 1 || 
-                sscanf(date_str, "%d/%d/%d", &t.deadline.day, &t.deadline.month, &t.deadline.year) != 3||
-                !isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)){
+                if (scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d%c", &t.deadline.day, &t.deadline.month, &t.deadline.year, &extra) != 3 ||!isDateValid(t.deadline.day, t.deadline.month, t.deadline.year)) {
                     printf("Invalid date.\n");
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF){}
                     break;
                 }
               
@@ -215,7 +188,6 @@ int main(){
                     }
                 }
                 t.id = max_id +1;
-                snprintf(t.status, sizeof(t.status), "PENDING");
                 
                 int mode = 0;
                 printf("Where to add?\n1. End of list\n2. Specific position\nChoice: ");
@@ -228,27 +200,23 @@ int main(){
 
             if(mode == 1) {
                 addTask(list, t);
-                printf("Task #%d \'%s\' added at the end.\n", t.id, t.title);
-            }
-            else if (mode == 2){
+                printf("Task #%d '%s' added at the end.\n", t.id, t.title);
+            }else if (mode == 2){
                 int pos = 0;
                 printf("Enter position(1-%d): ", list->size +1);
-                if(scanf("%d", &pos) != 1 || pos<1 || pos>list->size +1){
+                if(scanf("%d", &pos) != 1 || pos < 1 || pos > list->size + 1){
                     printf("Invalid position.\n");
                     int ch;
                     while((ch = getchar()) != '\n' && ch != EOF){}
                     break;
-            }
-            addTaskAt(list,t,pos - 1);
-            printf("Task #%d \"%s\" added at position %d.\n", t.id, t.title, pos);
-            
-           
-            }
-             else{
+                }
+                addTaskAt(list, t, pos - 1);
+                printf("Task #%d \"%s\" added at position %d.\n", t.id, t.title, pos);
+            }else {
                 printf("Invalid submenu choice.\n");
             }
-            
-            break;}
+            break;
+}
             
             case 8 :{
                 if(list == NULL || list->head == NULL || list->size <= 0){
@@ -268,17 +236,7 @@ int main(){
                     printf("Invalid position. Must be between 1 and %d.\n", list->size);
                     break;
                 }
-                Node* target = list->head;
-                for (int i = 1; i<pos && target != NULL; i++){
-                    target = target ->next;
-                }
-                if(target == NULL){
-                    printf("Could not find task at position %d.\n", pos);
-                    break;
-                }
-                Task deleted_copy = target->task;
                 deleteTask(list, pos - 1, &undo);
-                printf("Task #%d \"%s\" deleted from position %d. \n", deleted_copy.id, deleted_copy.title, pos);
                 break;
             }
             case 9 :{
@@ -298,7 +256,7 @@ int main(){
                     char query[50];
                     printf("Enter title: ");
                     if(scanf(" %49[^\n]", query) !=1){
-                        printf("Invalid title");
+                        printf("Invalid title\n");
                         int ch;
                         while ((ch = getchar()) != '\n' && ch != EOF){}
                         break;
@@ -346,39 +304,7 @@ int main(){
                 break;
             }
             case 13 :{
-                if (list==NULL || list->current==NULL){
-                    printf("No current task to renew.\n");
-                    break;
-                }
-                char date_str[16];
-                int d=0, m=0, y=0;
-                printf("Current task: \"%s\" (Deadline: %02d/%02d/%04d)",
-                list->current->task.title,
-                list->current->task.deadline.day,
-                list->current->task.deadline.month,
-                list->current->task.deadline.year);
-                printf("Enter new deadline (DD/MM/YYYY): ");
-                if(scanf("%15s", date_str) != 1 || sscanf(date_str, "%d/%d/%d", &d,&m,&y) != 3 ||
-                !isDateValid(d,m,y)){
-                    printf("Invalid date format or calendar date.\n");
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF) {}
-                    break;
-                }
-
-                Date new_deadline = {d,m,y};
-                Date today = getCurrentDate();
-
-                if(isDateAfter(today,new_deadline)){
-                    printf("Error: New deadline cannot be earlier than today (%02d/%02d/%04d).\n",
-                    today.day, today.month, today.year);
-                    break;
-                }
-                list->current->task.deadline = new_deadline;
-                if (strcmp(list->current->task.status, "OVERDUE")==0){
-                    snprintf(list->current->task.status, sizeof(list->current->task.status), "PENDING");
-                }
-                printf("Deadline update to %02d/%02d/%04d (Status: %s).\n",d,m,y, list->current->task.status);
+                renewDeadline(list);
                 break;
             }
                 
@@ -389,7 +315,7 @@ int main(){
                 }
 
                 char confirm[16];
-                printf("Delete ALL overdue tasks pemanently (cannot be undone)? (y/n): ");
+                printf("Delete ALL overdue tasks permanently (cannot be undone)? (y/n): ");
                 if(scanf("%15s", confirm) != 1){
                     printf("Invalid input.\n");
                     int ch;
@@ -407,7 +333,7 @@ int main(){
             }
             case 15 :{
                 if(list == NULL || list->head == NULL || list->size == 0){
-                    printf("No tasks in list");
+                    printf("No tasks in list\n");
                     break;
                 }
 
