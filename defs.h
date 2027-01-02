@@ -56,9 +56,6 @@ typedef struct {
 Date getCurrentDate(void);
 int isDateAfter(Date d1, Date d2);
 int daysBetween(Date d1, Date d2);
-static inline void format_date(Date today, char* buf, size_t size){
-    snprintf(buf,size, "%02d/%02d/%04d", today.day, today.month, today.year);
-}
 
 //2.1
 TaskList* createTaskList(void);
@@ -66,6 +63,7 @@ void addTask(TaskList* list, Task task);
 void addTaskAt(TaskList* list, Task task, int position);
 void deleteTask(TaskList* list, int position, UndoStack* us);
 void completeTask(TaskList* list, UndoStack* us);
+int checkOverdueTasks(TaskList* list);
 void nextTask(TaskList* list);
 void previousTask(TaskList* list);
 void goToTask(TaskList* list, int position);
@@ -79,6 +77,11 @@ void undoLastAction(TaskList* list, UndoStack* us);
 void displayUndoHistory(UndoStack* us);
 void clearUndoHistory(UndoStack* us);
 
+//2.3
+void displayOverdueTasks(TaskList* list);
+void renewDeadline(TaskList* list);
+int deleteOverdueTasks(TaskList* list);
+
 //2.4
 void displayHighestPriorityTask(TaskList* list);
 int getTotalEstimatedTime(TaskList* list);
@@ -87,11 +90,8 @@ int countOverdueTasks(TaskList* list);
 //2.5
 int isDateValid(int d, int m, int y);
 int loadTasksFromFile(TaskList* list, const char* filename);
-int checkOverdueTasks(TaskList* list);
-void renewDeadline(TaskList* list);
-int deleteOverdueTasks(TaskList* list);
-void displayOverdueTasks(TaskList* list);
 int saveToFile(const TaskList* list, const char* filename);
+
 //Auxiliary Function Prototypes
 void freeTaskList(TaskList* list);
 
