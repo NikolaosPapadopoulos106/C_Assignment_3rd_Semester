@@ -40,7 +40,7 @@ Date getCurrentDate(void){
 
 void displayTasks(TaskList* list){
     if (list == NULL || list->head == NULL) {
-        printf("No tasks in the list.\n");
+        printf("Καμία εργασία στην λίστα.\n");
         return;
     }
     Date today = getCurrentDate();
@@ -50,27 +50,27 @@ void displayTasks(TaskList* list){
         const Task* t = &curr->task;
         if (strcmp(t->status, "OVERDUE") == 0) {
             int late = daysBetween(t->deadline, today);
-            printf("%c %d. [ID %d] %s | Priority: %d | %d min | %02d/%02d/%04d | %s [ΕΚΠΡΟΘΕΣΜΗ] (%d days late)\n",
+            printf("%c %d. [ID %d] %s | Προτεραιότητα: %d | %d min | %02d/%02d/%04d | %s [ΕΚΠΡΟΘΕΣΜΗ] (%d ημέρες εκπρόθεσμη)\n",
                    marker, idx, t->id, t->title, t->priority, t->duration,
                    t->deadline.day, t->deadline.month, t->deadline.year, t->status, late);
         } else {
             int diff = daysBetween(today, t->deadline);
             if (isDateAfter(today, t->deadline)){
-                printf("%c %d. [ID %d] %s | Priority: %d | %d min | %02d/%02d/%04d | %s (passed %d days ago)\n",
+                printf("%c %d. [ID %d] %s | Προτεραιότητα: %d | %d λεπτά | %02d/%02d/%04d | %s (αναμενόταν %d ημέρες πριν)\n",
                        marker, idx, t->id, t->title, t->priority, t->duration,
                        t->deadline.day, t->deadline.month, t->deadline.year, t->status, diff);
             } else if (diff == 0){
-                printf("%c %d. [ID %d] %s | Priority: %d | %d min | %02d/%02d/%04d | %s (due today)\n",
+                printf("%c %d. [ID %d] %s | Προτεραιότητα: %d | %d λεπτά | %02d/%02d/%04d | %s (αναμένεται σήμερα)\n",
                        marker, idx, t->id, t->title, t->priority, t->duration,
                        t->deadline.day, t->deadline.month, t->deadline.year, t->status);
             } else {
-                printf("%c %d. [ID %d] %s | Priority: %d | %d min | %02d/%02d/%04d | %s (%d days left)\n",
+                printf("%c %d. [ID %d] %s | Προτεραιότητα: %d | %d λεπτά | %02d/%02d/%04d | %s (%d ημέρες απομένουν)\n",
                        marker, idx, t->id, t->title, t->priority, t->duration,
                        t->deadline.day, t->deadline.month, t->deadline.year, t->status, diff);
             }
         }
     }
-    printf("Total tasks: %d | Total estimated time: %d min\n",
+    printf("Συνολικές εργασίες: %d | Συνολικός εκτιμώμενος χρόνος: %d λεπτά\n",
            list->size, getTotalEstimatedTime(list));
 }
 
@@ -126,7 +126,7 @@ void addTask(TaskList* list, Task task){
 
 void addTaskAt(TaskList* list, Task task, int position){
     if (list == NULL || position < 0 || position > list->size){
-        printf("Invalid position\n");
+        printf("Εσφαλμένη θέση\n");
         return;
     }
     
@@ -159,34 +159,34 @@ void addTaskAt(TaskList* list, Task task, int position){
 
 void nextTask(TaskList* list){
     if (list == NULL || list->current == NULL){
-        printf("No current tasks at the moment\n");
+        printf("Καμία τρέχουσα εργασία\n");
         return;
     }
 
     if (list->current->next != NULL) {
         list->current = list->current->next;
-        printf("Current task: %s\n", list->current->task.title);
+        printf("Τρέχουσα εργασία: %s\n", list->current->task.title);
     }else 
-        printf("Already on the last task\n");
+        printf("Ήδη στην τελευταία εργασία\n");
 }
 
 void previousTask(TaskList* list){
     if (list == NULL || list->current == NULL){
-        printf("No current tasks at the moment\n");
+        printf("Καμία εργασία αυτή την στιγμή\n");
         return;
     }
 
     if (list->current->prev != NULL){
         list->current = list->current->prev;
-        printf("Current task: %s\n", list->current->task.title);
+        printf("Τρέχουσα εργασία: %s\n", list->current->task.title);
     }else {
-        printf("Currently on the first task\n");
+        printf("Αυτή την στιγμή στην πρώτη εργασία\n");
     }
 }
 
 void goToTask(TaskList* list, int position){
     if (list == NULL || position < 0 || position >= list->size){
-        printf("Invalid position\n");
+        printf("Εσφαλμένη θέση\n");
         return;
     }
     Node* curr;
@@ -202,7 +202,7 @@ void goToTask(TaskList* list, int position){
     }
     
     list->current = curr;
-    printf("Moving to task %d. | -%s-\n", position + 1, list->current->task.title);
+    printf("Μετακίνηση στην εργασία %d. | -%s-\n", position + 1, list->current->task.title);
 }
 
 void deleteTask(TaskList* list, int position, UndoStack* us){
@@ -215,7 +215,7 @@ void deleteTask(TaskList* list, int position, UndoStack* us){
         curr = curr->next;
     }
     if (us != NULL)
-        pushUndo(us, curr->task, "DELETE", position);
+        pushUndo(us, curr->task, "ΔΙΑΓΡΑΦΗ", position);
 
     if (list->current == curr){
         if (curr->next != NULL){
@@ -239,12 +239,12 @@ void deleteTask(TaskList* list, int position, UndoStack* us){
 
     free(curr);
     list->size--;
-    printf("Task deleted\n");
+    printf("Εργασία διεγράφει\n");
 }
 
 void completeTask(TaskList* list, UndoStack* us){
     if (list == NULL || list->current == NULL){
-        printf("You are all caught up\n");
+        printf("Όλες οι εργασίες ολοκληρωμένες\n");
         return;
     }
     int position = 0;
@@ -256,11 +256,11 @@ void completeTask(TaskList* list, UndoStack* us){
     Node* target = list->current;
     Node* nextCurr = (target->next != NULL) ? target->next : target->prev;
     
-    strcpy(target->task.status, "COMPLETED");
+    strcpy(target->task.status, "ΟΛΟΚΛΗΡΩΜΕΝΗ");
     if (us != NULL){
-        pushUndo(us, target->task, "COMPLETE", position);
+        pushUndo(us, target->task, "ΟΛΟΚΛΗΡΩΜΕΝΗ", position);
     }
-    printf("-%s- is completed. Good job, keep it up!\n", list->current->task.title);
+    printf("-%s- ολοκληρώθηκε\n", list->current->task.title);
 
     if (target->prev != NULL){
         target->prev->next = target->next;
@@ -281,25 +281,25 @@ void completeTask(TaskList* list, UndoStack* us){
 
 void searchByPriority(TaskList* list, int priority){
     if (list == NULL || list->head == NULL){
-        printf("No tasks found\n");
+        printf("Δεν βρέθηκαν εργασίες\n");
         return;
     }
     int vsrch = 0;
     Node* curr = list->head;
     while (curr != NULL){
         if (curr->task.priority == priority){
-            printf("[ID: %d] | -%s- | Duration: %d min | Status: %s\n", curr->task.id, curr->task.title, curr->task.duration, curr->task.status);
+            printf("[ID: %d] | -%s- | Διάρκεια: %d λεπτά | Κατάσταση: %s\n", curr->task.id, curr->task.title, curr->task.duration, curr->task.status);
             vsrch = 1;
         }
         curr = curr->next;
     }
     if (!vsrch) 
-        printf("Couldn't find any tasks with that priority\n");
+        printf("Δεν βρέθηκαν εργασίες με αυτή την προτεραιότητα\n");
 }
 
 void displayHighestPriorityTask(TaskList* list){
     if (list == NULL || list->head == NULL){
-        printf("No tasks found\n");
+        printf("Δεν βρεθηκάν εργασίες\n");
         return;
     } 
     
@@ -311,7 +311,7 @@ void displayHighestPriorityTask(TaskList* list){
 
     for (Node* curr = list->head; curr != NULL; curr = curr->next){
         if (curr->task.priority == leastP){
-            printf("[ID: %d] | -%s- | Duration: %d min | Status: %s\n", curr->task.id, curr->task.title, curr->task.duration, curr->task.status);
+            printf("[ID: %d] | -%s- | Διάρκεια: %d λεπτά | Κατάσταση: %s\n", curr->task.id, curr->task.title, curr->task.duration, curr->task.status);
         }        
     }
 }
@@ -336,7 +336,7 @@ int countOverdueTasks(TaskList* list){
     int overT = 0;
     Node* curr = list->head;
     while (curr != NULL){
-        if (strcmp(curr->task.status, "OVERDUE") == 0)
+        if (strcmp(curr->task.status, "ΕΚΠΡΟΘΕΣΜΗ") == 0)
             overT++;
         
         curr = curr->next;
